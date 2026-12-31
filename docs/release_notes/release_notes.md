@@ -1,1 +1,1 @@
-Removes NativeBase. Every screen now uses React Native views and React Native Paper, with the same layout, text and colors as before. Pop-up messages now fade in instead of sliding up.
+Fixes a privacy problem: after someone logged out or deleted their account, the next person to log in on the same phone could see their tasks. Each person now sees only their own tasks and profile. If tasks can't be loaded, the Tasks screen says so and lets you try again, and it shows a spinner while they load.

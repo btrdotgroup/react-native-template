@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
+import { AccessibilityInfo, ScrollView } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { ToastContextProvider, useTaskContext } from '../../../contexts';
 import { theme } from '../../../theme';
-import { Task } from '../../../types';
+import { APIError, Task } from '../../../types';
 
 import TaskSection from './index';
 
@@ -21,13 +22,14 @@ const task = { id: '1', title: 'Buy milk', description: 'Two litres' } as Task;
 
 const addTask = jest.fn();
 const deleteTask = jest.fn();
+const getTasks = jest.fn();
 const updateTask = jest.fn();
 
 const showTasks = (tasks: Task[]) =>
   (useTaskContext as jest.Mock).mockImplementation(() => ({
     addTask,
     deleteTask,
-    getTasks: jest.fn().mockResolvedValue(undefined),
+    getTasks,
     tasks,
     updateTask,
   }));
@@ -48,6 +50,11 @@ const renderTasks = (tasks = [task]) => {
   return render(taskSection());
 };
 
+const settle = () =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(1000);
+  });
+
 const pressAddTaskInDialog = async () => {
   const buttons = screen.getAllByText('Add Task');
   await act(async () => {
@@ -59,6 +66,7 @@ const pressAddTaskInDialog = async () => {
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
+  getTasks.mockResolvedValue(undefined);
 });
 afterEach(() => jest.useRealTimers());
 
@@ -93,8 +101,9 @@ it('keeps the task dialog as it was when adding the task fails', async () => {
   expect(screen.getByRole('header', { name: 'Add Task' })).toBeTruthy();
 });
 
-it('goes back to the saved task when an edit is cancelled', () => {
+it('goes back to the saved task when an edit is cancelled', async () => {
   renderTasks();
+  await settle();
   fireEvent.press(screen.getByText(/Edit/));
   fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Changed');
 
@@ -192,4 +201,71 @@ it('deletes the task only after confirming', async () => {
   expect(deleteTask).toHaveBeenCalledWith(task);
   expect(screen.getByText('Success')).toBeTruthy();
   expect(screen.queryByText('Are you sure you want to delete this task?')).toBeNull();
+});
+
+it('says there are no tasks only once they have loaded', async () => {
+  renderTasks([]);
+  expect(screen.getByRole('progressbar')).toBeTruthy();
+  expect(screen.queryByText('task:noTaskFound')).toBeNull();
+
+  await settle();
+
+  expect(screen.getByText('task:noTaskFound')).toBeTruthy();
+  expect(screen.queryByRole('progressbar')).toBeNull();
+});
+
+it('shows why the tasks could not be loaded until trying again works', async () => {
+  getTasks.mockRejectedValue(new APIError({ message: 'Not loaded' }));
+  renderTasks([]);
+  await settle();
+  expect(screen.getByText('Not loaded')).toBeTruthy();
+  expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Not loaded');
+  expect(screen.queryByText('task:noTaskFound')).toBeNull();
+
+  getTasks.mockResolvedValue(undefined);
+  fireEvent.press(screen.getByText('task:tryAgain'));
+  expect(screen.queryByText('Not loaded')).toBeNull();
+  expect(screen.getByRole('progressbar')).toBeTruthy();
+  await settle();
+
+  expect(getTasks).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText('Not loaded')).toBeNull();
+  expect(screen.getByText('task:noTaskFound')).toBeTruthy();
+});
+
+it('keeps the tasks and shows the error when refreshing fails', async () => {
+  renderTasks();
+  await settle();
+  const refreshControl = () => screen.UNSAFE_getByType(ScrollView).props.refreshControl;
+
+  getTasks.mockRejectedValue(new APIError({ message: 'Not loaded' }));
+  act(() => refreshControl().props.onRefresh());
+  expect(refreshControl().props.refreshing).toBe(true);
+  await settle();
+
+  expect(refreshControl().props.refreshing).toBe(false);
+  expect(screen.getByText('Not loaded')).toBeTruthy();
+  expect(screen.getByText(task.title)).toBeTruthy();
+
+  fireEvent.press(screen.getByText('task:tryAgain'));
+  expect(refreshControl().props.refreshing).toBe(true);
+  await settle();
+});
+
+it('does not announce an error once the screen is gone', async () => {
+  getTasks.mockRejectedValue(new APIError({ message: 'Not loaded' }));
+  const { unmount } = renderTasks([]);
+
+  unmount();
+  await settle();
+
+  expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
+});
+
+it('shows a general message when the reply can not be read', async () => {
+  getTasks.mockRejectedValue(new TypeError('undefined is not a function'));
+  renderTasks([]);
+  await settle();
+
+  expect(screen.getByText('error:somethingWrong')).toBeTruthy();
 });

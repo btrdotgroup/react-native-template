@@ -6,5 +6,6 @@
     "editTaskSuccess": "Task edited successfully",
     "noTaskFound": "No task found",
     "titleMinLength": "Title must be at least 3 characters",
-    "titleRequired": "Title is required"
+    "titleRequired": "Title is required",
+    "tryAgain": "Try again"
 }

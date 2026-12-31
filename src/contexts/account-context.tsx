@@ -33,7 +33,7 @@ export const AccountContextProvider: React.FC<PropsWithChildren> = ({ children }
   const accountService = useMemo(() => new AccountService(), []);
 
   const [accountDetails, setAccountDetails] = useState<Nullable<Account>>(null);
-  const [isAccountLoading, setIsAccountLoading] = useState(false);
+  const [isAccountLoading, setIsAccountLoading] = useState(true);
   const [isNewUser, setIsNewUser] = useState(false);
   const [isUpdateAccountLoading, setIsUpdateAccountLoading] = useState(false);
   const [isDeleteAccountLoading, setIsDeleteAccountLoading] = useState(false);

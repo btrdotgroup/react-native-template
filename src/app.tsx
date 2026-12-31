@@ -6,12 +6,7 @@ import { PaperProvider, Portal } from 'react-native-paper';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 
 import { ErrorFallback } from './components';
-import {
-  AccountContextProvider,
-  AuthContextProvider,
-  TaskContextProvider,
-  ToastContextProvider,
-} from './contexts';
+import { AuthContextProvider, ToastContextProvider } from './contexts';
 import Logger from './logger/logger';
 import ApplicationNavigator from './navigators/application';
 import './translations';
@@ -32,13 +27,9 @@ const App = () => {
           <DatadogProvider configuration={DatadogConfig} onInitialization={onDataDogSDKInitialized}>
             <ToastContextProvider>
               <AuthContextProvider>
-                <AccountContextProvider>
-                  <TaskContextProvider>
-                    <Portal.Host>
-                      <ApplicationNavigator />
-                    </Portal.Host>
-                  </TaskContextProvider>
-                </AccountContextProvider>
+                <Portal.Host>
+                  <ApplicationNavigator />
+                </Portal.Host>
               </AuthContextProvider>
             </ToastContextProvider>
           </DatadogProvider>
