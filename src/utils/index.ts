@@ -1,3 +1,4 @@
+export * from './access-token-storage.service';
 export * from './use-keyboard-top.hook';
 export * from './use-local-storage.hook';
 export * from './use-navigation-bar-insets.hook';

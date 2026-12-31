@@ -6,6 +6,23 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest'),
 );
 
+jest.mock('react-native-keychain', () => {
+  const entries = new Map();
+
+  return {
+    ACCESSIBLE: { AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 'AccessibleAfterFirstUnlockThisDeviceOnly' },
+    getGenericPassword: jest.fn(async ({ service }) => entries.get(service) ?? false),
+    resetGenericPassword: jest.fn(async ({ service }) => {
+      entries.delete(service);
+      return true;
+    }),
+    setGenericPassword: jest.fn(async (username, password, { service }) => {
+      entries.set(service, { password, service, storage: 'keychain', username });
+      return { service, storage: 'keychain' };
+    }),
+  };
+});
+
 jest.mock('react-native-config', () => ({ __esModule: true, default: {} }));
 
 jest.mock('@datadog/mobile-react-native');

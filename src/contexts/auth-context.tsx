@@ -9,10 +9,9 @@ import React, {
   useState,
 } from 'react';
 
-import { AuthOptions } from '../constants';
 import { AuthService } from '../services';
 import { PhoneNumber, AccessToken } from '../types';
-import { useLocalStorage } from '../utils';
+import { AccessTokenStorageService } from '../utils';
 
 interface AuthContextInterface {
   getAccessToken: () => AccessToken;
@@ -39,15 +38,12 @@ export const AuthContextProvider: React.FC<PropsWithChildren> = ({ children }) =
   const [isUserAuthenticated, setIsUserAuthenticated] = useState(false);
   const [cachedToken, setCachedToken] = useState<AccessToken | null>(null);
 
-  const { getFromStorage, removeFromStorage, setToStorage } = useLocalStorage();
-
   // Load auth state on mount
   useEffect(() => {
     const loadAuthState = async () => {
       try {
-        const tokenStr = await getFromStorage(AuthOptions.AccessTokenStorageKey);
-        if (tokenStr) {
-          const token = JSON.parse(tokenStr) as AccessToken;
+        const token = await AccessTokenStorageService.getAccessToken();
+        if (token) {
           setCachedToken(token);
           setIsUserAuthenticated(true);
         }
@@ -58,7 +54,7 @@ export const AuthContextProvider: React.FC<PropsWithChildren> = ({ children }) =
       }
     };
     loadAuthState();
-  }, [getFromStorage]);
+  }, []);
 
   const getAccessToken = useCallback((): AccessToken => {
     if (!cachedToken) {
@@ -68,14 +64,22 @@ export const AuthContextProvider: React.FC<PropsWithChildren> = ({ children }) =
   }, [cachedToken]);
 
   const setAccessToken = useCallback(async (token: AccessToken) => {
-    await setToStorage(AuthOptions.AccessTokenStorageKey, JSON.stringify(token));
+    try {
+      await AccessTokenStorageService.saveAccessToken(token);
+    } catch (error) {
+      console.warn('Failed to save the access token:', error);
+    }
     setCachedToken(token);
-  }, [setToStorage]);
+  }, []);
 
   const clearAccessToken = useCallback(async (): Promise<void> => {
-    await removeFromStorage(AuthOptions.AccessTokenStorageKey);
+    try {
+      await AccessTokenStorageService.removeAccessToken();
+    } catch (error) {
+      console.warn('Failed to remove the access token:', error);
+    }
     setCachedToken(null);
-  }, [removeFromStorage]);
+  }, []);
 
   const logout = useCallback(() => {
     clearAccessToken();

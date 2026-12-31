@@ -25,6 +25,14 @@ target 'Boilerplate' do
   )
 
   post_install do |installer|
+    # CocoaPods hands out IDs that are already taken once the ones left over from generating the
+    # project run out. Datadog's build phase then replaces the project's root object and Xcode calls
+    # it damaged. Xcodeproj's own generator skips IDs in use.
+    installer.pods_project.define_singleton_method(
+      :generate_available_uuid_list,
+      Xcodeproj::Project.instance_method(:generate_available_uuid_list)
+    )
+
     react_native_post_install(
       installer,
       config[:reactNativePath],
