@@ -6,6 +6,15 @@ export const useProfileInfoStyles = () => {
   const { colors, spacing } = useAppTheme();
 
   return StyleSheet.create({
+    container: {
+      alignItems: 'center',
+    },
+    nameRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      padding: spacing.xs,
+    },
     avatar: {
       backgroundColor: colors.outline,
     },

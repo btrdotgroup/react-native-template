@@ -1,19 +1,22 @@
-import { Box, Text, Toast, Center, ScrollView } from 'native-base';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from 'react-native-paper';
 
 import { TaskOperation } from '../../../constants';
-import { useTaskContext } from '../../../contexts';
+import { useTaskContext, useToastContext } from '../../../contexts';
 import { AsyncError, Nullable, Task } from '../../../types';
 
 import TaskCard from './task';
 import TaskAddEditModal from './task-add-edit-modal';
 import TaskHeader from './task-header';
+import { useTaskSectionStyles } from './task-section.styles';
 
 const TaskSection = () => {
   const { tasks, getTasks } = useTaskContext();
   const { t } = useTranslation();
+  const styles = useTaskSectionStyles();
+  const { showToast } = useToastContext();
 
   const [taskOperation, setTaskOperation] = useState<Nullable<TaskOperation>>(null);
   const [isAddEditTaskModalOpen, setIsAddEditTaskModalOpen] = useState(false);
@@ -31,14 +34,14 @@ const TaskSection = () => {
 
   const onTaskOperationComplete = (description: string, savedTask: Nullable<Task> = null) => {
     setTaskToEdit(savedTask);
-    Toast.show({
+    showToast({
       title: 'Success',
       description,
     });
   };
 
   const onTaskOperationFailure = (err: AsyncError) => {
-    Toast.show({
+    showToast({
       title: 'Error',
       description: err.message,
     });
@@ -51,30 +54,30 @@ const TaskSection = () => {
   };
 
   return (
-    <Box bg={'white'} flex={1} p={2}>
+    <View style={styles.container}>
       <TaskHeader
         onHeaderButtonPress={() => {
           setTaskOperation(TaskOperation.ADD);
           setIsAddEditTaskModalOpen(true);
         }}
       />
-      <Box mt={2} flexShrink={1}>
+      <View style={styles.list}>
         {tasks.length > 0 ? (
           <ScrollView
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           >
             {tasks.map(task => (
-              <Box my={2} key={task.id}>
+              <View key={task.id} style={styles.task}>
                 <TaskCard task={task} handleEditTask={handleEditTask} />
-              </Box>
+              </View>
             ))}
           </ScrollView>
         ) : (
-          <Center py={2}>
-            <Text>{t('task:noTaskFound')}</Text>
-          </Center>
+          <View style={styles.empty}>
+            <Text variant="bodySmall">{t('task:noTaskFound')}</Text>
+          </View>
         )}
-      </Box>
+      </View>
 
       <TaskAddEditModal
         isModalOpen={isAddEditTaskModalOpen}
@@ -84,7 +87,7 @@ const TaskSection = () => {
         task={taskToEdit}
         taskOperation={taskOperation}
       />
-    </Box>
+    </View>
   );
 };
 

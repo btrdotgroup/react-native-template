@@ -30,6 +30,9 @@ export const useTaskStyles = () => {
     description: {
       paddingHorizontal: 0,
     },
+    deleteText: {
+      color: palette.danger[600],
+    },
     title: {
       minHeight: 0,
       paddingBottom: spacing.sm,

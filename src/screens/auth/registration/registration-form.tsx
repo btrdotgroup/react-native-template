@@ -1,10 +1,12 @@
-import { Container, Heading, VStack } from 'native-base';
 import React from 'react';
-import { Button, FormControl, Input } from 'react-native-template/src/components';
+import { View } from 'react-native';
+import { Text } from 'react-native-paper';
+import { Button, FormControl, Input, ScreenHeading } from 'react-native-template/src/components';
 
 import { AsyncError } from '../../../types';
 
 import useRegistrationForm from './registration-form-hook';
+import { useRegistrationFormStyles } from './registration-form.styles';
 
 interface RegistrationFormProps {
   onError: (error: AsyncError) => void;
@@ -12,19 +14,20 @@ interface RegistrationFormProps {
 }
 
 const RegistrationForm: React.FC<RegistrationFormProps> = ({ onSuccess, onError }) => {
+  const styles = useRegistrationFormStyles();
   const { formik, isUpdateAccountLoading } = useRegistrationForm({
     onRegistrationError: onError,
     onRegistrationSuccess: onSuccess,
   });
 
   return (
-    <VStack space={4}>
-      <Container>
-        <Heading size="lg">New User Registration</Heading>
-        <Heading mt={2} size="xs">
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <ScreenHeading>New User Registration</ScreenHeading>
+        <Text variant="bodySmall" style={styles.subheading}>
           Please fill the form to create an account
-        </Heading>
-      </Container>
+        </Text>
+      </View>
       <FormControl label={'First Name'} error={formik.errors.firstName}>
         <Input
           onChangeText={formik.handleChange('firstName')}
@@ -42,7 +45,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({ onSuccess, onError 
       <Button onClick={() => formik.handleSubmit()} isLoading={isUpdateAccountLoading}>
         Create Account
       </Button>
-    </VStack>
+    </View>
   );
 };
 

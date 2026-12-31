@@ -1,14 +1,17 @@
 import 'react-native-gesture-handler';
 import { DatadogProvider } from '@datadog/mobile-react-native';
-import { NativeBaseProvider } from 'native-base';
 import React, { useCallback } from 'react';
 import ErrorBoundary from 'react-native-error-boundary';
 import { PaperProvider, Portal } from 'react-native-paper';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 
-import appTheme from './app-theme';
 import { ErrorFallback } from './components';
-import { AccountContextProvider, AuthContextProvider, TaskContextProvider } from './contexts';
+import {
+  AccountContextProvider,
+  AuthContextProvider,
+  TaskContextProvider,
+  ToastContextProvider,
+} from './contexts';
 import Logger from './logger/logger';
 import ApplicationNavigator from './navigators/application';
 import './translations';
@@ -20,14 +23,14 @@ const App = () => {
   const ErrorComponent = useCallback(() => <ErrorFallback />, []);
 
   return (
-    <PaperProvider theme={theme}>
-      <NativeBaseProvider theme={appTheme}>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <PaperProvider theme={theme}>
         <ErrorBoundary
           onError={(e, stack) => Logger.error(`App Error: ${e} ${stack}`)}
           FallbackComponent={ErrorComponent}
         >
           <DatadogProvider configuration={DatadogConfig} onInitialization={onDataDogSDKInitialized}>
-            <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+            <ToastContextProvider>
               <AuthContextProvider>
                 <AccountContextProvider>
                   <TaskContextProvider>
@@ -37,11 +40,11 @@ const App = () => {
                   </TaskContextProvider>
                 </AccountContextProvider>
               </AuthContextProvider>
-            </SafeAreaProvider>
+            </ToastContextProvider>
           </DatadogProvider>
         </ErrorBoundary>
-      </NativeBaseProvider>
-    </PaperProvider>
+      </PaperProvider>
+    </SafeAreaProvider>
   );
 };
 

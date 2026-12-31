@@ -1,12 +1,12 @@
-import { Box } from 'native-base';
 import React, { PropsWithChildren } from 'react';
+import { View } from 'react-native';
+
+import { useProfileLayoutStyles } from './profile-layout.styles';
 
 const ProfileLayout = ({ children }: PropsWithChildren) => {
-  return (
-    <Box flex={1} bg={'white'} p={4}>
-      {children}
-    </Box>
-  );
+  const styles = useProfileLayoutStyles();
+
+  return <View style={styles.container}>{children}</View>;
 };
 
 export default ProfileLayout;

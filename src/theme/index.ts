@@ -94,6 +94,7 @@ export const theme = {
     md: 6,
     lg: 8,
     xl: 12,
+    '2xl': 16,
     full: 9999,
   },
   iconSize: {

@@ -1,17 +1,21 @@
-import { KeyboardAvoidingView, Toast, VStack } from 'native-base';
 import React from 'react';
-import { Platform } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { Button, FormControl, Input } from 'react-native-template/src/components';
 
 import { ProfileStackScreenProps } from '../../../../@types/navigation';
+import { useToastContext } from '../../../contexts';
 import { AsyncError } from '../../../types';
 import ProfileLayout from '../profile-layout';
 
+import { useEditProfileStyles } from './edit-profile.styles';
 import useProfileUpdateForm from './profile-update-form.hook';
 
 const EditProfile: React.FC<ProfileStackScreenProps<'EditProfile'>> = ({ navigation }) => {
+  const styles = useEditProfileStyles();
+  const { showToast } = useToastContext();
+
   const onProfileUpdateSuccess = () => {
-    Toast.show({
+    showToast({
       title: 'Profile Updated',
       description: 'Your profile has been updated successfully',
     });
@@ -22,7 +26,7 @@ const EditProfile: React.FC<ProfileStackScreenProps<'EditProfile'>> = ({ navigat
   };
 
   const onProfileUpdateError = (err: AsyncError) => {
-    Toast.show({
+    showToast({
       title: 'Profile Update Failed',
       description: err.message,
     });
@@ -37,11 +41,10 @@ const EditProfile: React.FC<ProfileStackScreenProps<'EditProfile'>> = ({ navigat
     <ProfileLayout>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        flex={1}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
-        justifyContent={'space-between'}
+        style={styles.container}
       >
-        <VStack space={4}>
+        <View style={styles.fields}>
           <FormControl error={formik.errors.firstName} label={'First Name'}>
             <Input
               onChangeText={formik.handleChange('firstName')}
@@ -61,7 +64,7 @@ const EditProfile: React.FC<ProfileStackScreenProps<'EditProfile'>> = ({ navigat
           <FormControl label={'Phone Number'}>
             <Input value={formik.values.phoneNumber} editable={false} disabled={true} />
           </FormControl>
-        </VStack>
+        </View>
 
         <Button onClick={() => formik.handleSubmit()} isLoading={isUpdateAccountLoading}>
           Save Changes

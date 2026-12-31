@@ -1,6 +1,8 @@
-import { useTheme } from 'native-base';
 import React, { PropsWithChildren } from 'react';
 import { Keyboard, Platform, TouchableWithoutFeedback, View, Text, ScrollView, KeyboardAvoidingView, StyleSheet, StatusBar } from 'react-native';
+
+import { useAppTheme } from '../../theme';
+import { palette } from '../../theme/palette';
 
 import ChangeApiUrlButton from './change-api-url/change-api-url';
 
@@ -10,12 +12,12 @@ interface AuthLayoutProps {
 }
 
 const useAuthLayoutStyles = () => {
-  const theme = useTheme();
+  const { colors, radius, spacing } = useAppTheme();
 
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: theme.colors.primary['500'],
+      backgroundColor: colors.primary,
     },
     flex: {
       flex: 1,
@@ -24,9 +26,9 @@ const useAuthLayoutStyles = () => {
       flexGrow: 1,
     },
     header: {
-      backgroundColor: theme.colors.primary['500'],
-      paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + Number(theme.space['4']) : Number(theme.space['10']) + Number(theme.space['4']),
-      paddingBottom: Number(theme.space['4']),
+      backgroundColor: colors.primary,
+      paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + spacing.lg : spacing['4xl'] + spacing.lg,
+      paddingBottom: spacing.lg,
       paddingHorizontal: '5%',
     },
     titleRow: {
@@ -39,20 +41,20 @@ const useAuthLayoutStyles = () => {
       paddingHorizontal: '5%',
     },
     title: {
-      fontSize: Number(theme.fontSizes['4xl']),
+      fontSize: 36,
       fontWeight: 'bold',
-      color: theme.colors.secondary['50'],
+      color: palette.secondary[50],
     },
     cardContainer: {
       flex: 1,
-      backgroundColor: theme.colors.white,
-      borderTopLeftRadius: Number(theme.radii['2xl']),
-      borderTopRightRadius: Number(theme.radii['2xl']),
+      backgroundColor: colors.background,
+      borderTopLeftRadius: radius['2xl'],
+      borderTopRightRadius: radius['2xl'],
     },
     cardContent: {
       flex: 1,
-      paddingTop: Number(theme.space['6']),
-      paddingBottom: Number(theme.space['8']),
+      paddingTop: spacing['2xl'],
+      paddingBottom: spacing['3xl'],
       paddingHorizontal: '10%',
     },
   });

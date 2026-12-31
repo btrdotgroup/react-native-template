@@ -1,11 +1,14 @@
-import { Box, Center, Container, Heading, HStack, Link, Text, VStack } from 'native-base';
 import React from 'react';
+import { Pressable, View } from 'react-native';
+import { Text } from 'react-native-paper';
 
-import { Button, FormControl, OTPInput } from '../../../components';
+import { Button, FormControl, OTPInput, ScreenHeading } from '../../../components';
 import { AuthOptions } from '../../../constants';
 import { AsyncError } from '../../../types';
+import { useAuthFormStyles } from '../auth-form.styles';
 
 import useOTPForm from './otp-form-hook';
+import { useOTPFormStyles } from './otp-form.styles';
 
 interface OTPFormProps {
   countryCode: string;
@@ -26,6 +29,8 @@ const OTPForm: React.FC<OTPFormProps> = ({
   phoneNumber,
   remainingSecondsStr,
 }) => {
+  const formStyles = useAuthFormStyles();
+  const styles = useOTPFormStyles(isResendEnabled);
   const { formik, handleResendOTP, isVerifyOTPLoading } = useOTPForm({
     onError,
     onResendOTPSuccess,
@@ -39,36 +44,32 @@ const OTPForm: React.FC<OTPFormProps> = ({
   };
 
   return (
-    <Box flex={1} pb={4}>
-      <VStack space={6} flex={1} mb={8}>
-        <Container>
-          <Heading size="lg">Verify OTP</Heading>
-        </Container>
-        <Box mt={3}>
+    <View style={formStyles.container}>
+      <View style={formStyles.fields}>
+        <ScreenHeading>Verify OTP</ScreenHeading>
+        <View style={styles.otp}>
           <FormControl label="Enter your otp sent to your mobile number">
-            <Center>
+            <View style={styles.otpInput}>
               <OTPInput
                 length={AuthOptions.OTPLength}
                 otp={formik.values.otp}
                 setOtp={handleSetOtp}
               />
-            </Center>
+            </View>
           </FormControl>
 
-          <HStack flexWrap="wrap" alignItems="baseline" mt={2}>
-            <Text fontSize="xs">Didn't receive the OTP? </Text>
-            <Link
-              onPress={handleResendOTP}
-              _text={{
-                fontSize: 'xs',
-                color: isResendEnabled ? 'primary.500' : 'coolGray.600',
-              }}
-            >
-              {isResendEnabled ? 'Resend OTP' : `Resend OTP in 00:${remainingSecondsStr}`}
-            </Link>
-          </HStack>
-        </Box>
-      </VStack>
+          <View style={styles.resendRow}>
+            <Text variant="bodySmall" style={styles.resendText}>
+              Didn't receive the OTP?{' '}
+            </Text>
+            <Pressable accessibilityRole="link" onPress={handleResendOTP}>
+              <Text variant="bodySmall" style={styles.resendLink}>
+                {isResendEnabled ? 'Resend OTP' : `Resend OTP in 00:${remainingSecondsStr}`}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
 
       <Button
         isLoading={isVerifyOTPLoading}
@@ -77,7 +78,7 @@ const OTPForm: React.FC<OTPFormProps> = ({
       >
         Verify OTP
       </Button>
-    </Box>
+    </View>
   );
 };
 

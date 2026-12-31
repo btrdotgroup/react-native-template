@@ -1,11 +1,10 @@
 import { t } from 'i18next';
-import { Toast } from 'native-base';
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
 import DeleteIcon from 'react-native-template/assets/icons/delete.svg';
 import { Button, Modal } from 'react-native-template/src/components';
-import { useTaskContext } from 'react-native-template/src/contexts';
+import { useTaskContext, useToastContext } from 'react-native-template/src/contexts';
 import { AsyncError, Task } from 'react-native-template/src/types';
 import { ButtonKind, ButtonColor } from 'react-native-template/src/types/button';
 
@@ -25,16 +24,17 @@ const TaskDeleteModal: React.FC<TaskDeleteModalProps> = ({
   isModalOpen,
 }) => {
   const { deleteTask, isDeleteTaskLoading } = useTaskContext();
+  const { showToast } = useToastContext();
 
   const onTaskOperationComplete = (desc: string) => {
-    Toast.show({
+    showToast({
       title: 'Success',
       description: desc,
     });
   };
 
   const onTaskOperationFailure = (err: AsyncError) => {
-    Toast.show({
+    showToast({
       title: 'Error',
       description: err.message,
     });

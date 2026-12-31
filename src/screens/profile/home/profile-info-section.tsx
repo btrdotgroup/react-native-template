@@ -1,10 +1,11 @@
-import { Box, useTheme } from 'native-base';
 import React from 'react';
+import { View } from 'react-native';
 import { Avatar, Text } from 'react-native-paper';
 import EditIcon from 'react-native-template/assets/icons/edit.svg';
 import { Button } from 'react-native-template/src/components';
 import { ButtonKind, ButtonSize } from 'react-native-template/src/types/button';
 
+import { useAppTheme } from '../../../theme';
 import { Account, Nullable } from '../../../types';
 
 import { useProfileInfoStyles } from './profile-info-section.styles';
@@ -18,35 +19,27 @@ const ProfileInfoSection: React.FC<ProfileInfoSectionProps> = ({
   accountDetails,
   handleEditProfilePress,
 }) => {
-  const theme = useTheme();
+  const { colors } = useAppTheme();
   const styles = useProfileInfoStyles();
 
   return (
-    <Box alignItems="center">
-      <Box>
-        <Avatar.Text
-          label={accountDetails?.initials() || '?'}
-          labelStyle={styles.avatarText}
-          size={48}
-          style={styles.avatar}
-        />
-      </Box>
-      <Box
-        borderRadius="full"
-        p={1}
-        flexDirection="row"
-        alignItems="center"
-        justifyContent={'center'}
-      >
+    <View style={styles.container}>
+      <Avatar.Text
+        label={accountDetails?.initials() || '?'}
+        labelStyle={styles.avatarText}
+        size={48}
+        style={styles.avatar}
+      />
+      <View style={styles.nameRow}>
         <Text variant="headlineSmall" style={styles.name}>
           {accountDetails?.displayName()}
         </Text>
         <Button onClick={handleEditProfilePress} kind={ButtonKind.LINK} size={ButtonSize.COMPACT}>
-          <EditIcon width={20} height={20} fill={theme.colors.primary['500']} />
+          <EditIcon width={20} height={20} fill={colors.primary} />
         </Button>
-      </Box>
+      </View>
       <Text variant="bodySmall">{accountDetails?.phoneNumber.getFormattedPhoneNumber()}</Text>
-    </Box>
+    </View>
   );
 };
 
