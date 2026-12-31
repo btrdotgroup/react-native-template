@@ -1,5 +1,15 @@
 import React, { PropsWithChildren } from 'react';
-import { Keyboard, Platform, TouchableWithoutFeedback, View, Text, ScrollView, KeyboardAvoidingView, StyleSheet, StatusBar } from 'react-native';
+import {
+  Keyboard,
+  Platform,
+  TouchableWithoutFeedback,
+  View,
+  Text,
+  ScrollView,
+  KeyboardAvoidingView,
+  StyleSheet,
+  StatusBar,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '../../theme';
@@ -30,7 +40,10 @@ const useAuthLayoutStyles = () => {
     },
     header: {
       backgroundColor: colors.primary,
-      paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + spacing.lg : spacing['4xl'] + spacing.lg,
+      paddingTop:
+        Platform.OS === 'android'
+          ? (StatusBar.currentHeight || 24) + spacing.lg
+          : spacing['4xl'] + spacing.lg,
       paddingBottom: spacing.lg,
       paddingHorizontal: '5%',
     },
@@ -90,9 +103,7 @@ const AuthLayout: React.FC<PropsWithChildren<AuthLayoutProps>> = ({
               </View>
             </View>
             <View style={styles.cardContainer}>
-              <View style={styles.cardContent}>
-                {children}
-              </View>
+              <View style={styles.cardContent}>{children}</View>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

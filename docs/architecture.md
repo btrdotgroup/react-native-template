@@ -28,6 +28,7 @@ src/
 ├── utils/                # Hooks and utilities
 ├── translations/         # i18n resources
 ├── logger/               # Logging (console, Datadog)
+├── test-utils.ts         # Helpers for finding native elements in tests
 └── config.ts             # Environment config wrapper
 ```
 

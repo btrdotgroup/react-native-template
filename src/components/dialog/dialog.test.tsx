@@ -1,15 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import {
-  Dimensions,
-  Keyboard,
-  KeyboardEvent,
-  StyleSheet,
-  Text,
-} from 'react-native';
-import { Button, PaperProvider } from 'react-native-paper';
+import { Dimensions, Keyboard, KeyboardEvent, StyleSheet, Text } from 'react-native';
+import { PaperProvider } from 'react-native-paper';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { getByHostType, queryAllByHostType } from '../../test-utils';
 import { theme } from '../../theme';
 import { palette } from '../../theme/palette';
 import { AlertPosition, AlertType } from '../../types';
@@ -56,49 +51,49 @@ describe('Modal', () => {
   beforeEach(() => jest.clearAllMocks());
   afterEach(() => jest.restoreAllMocks());
 
-  it('shows its content only while open', () => {
-    const { rerender } = render(withTheme(<ConfirmModal isOpen={false} />));
+  it('shows its content only while open', async () => {
+    const { rerender } = await render(withTheme(<ConfirmModal isOpen={false} />));
     expect(screen.queryByText('Change URL')).toBeNull();
 
-    rerender(withTheme(<ConfirmModal />));
+    await rerender(withTheme(<ConfirmModal />));
     expect(screen.getByText('Change URL')).toBeTruthy();
     expect(screen.getByText('New URL')).toBeTruthy();
 
-    rerender(withTheme(<ConfirmModal isOpen={false} />));
-    act(() => jest.runAllTimers());
+    await rerender(withTheme(<ConfirmModal isOpen={false} />));
+    await act(() => jest.runAllTimers());
     expect(screen.queryByText('Change URL')).toBeNull();
   });
 
-  it('closes from the header, the cancel button and a tap outside', () => {
-    render(withTheme(<ConfirmModal />));
+  it('closes from the header, the cancel button and a tap outside', async () => {
+    await render(withTheme(<ConfirmModal />));
 
-    fireEvent.press(screen.UNSAFE_getByType('CloseIcon' as never));
+    await fireEvent.press(getByHostType('CloseIcon'));
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    fireEvent.press(screen.getByText('Cancel'));
+    await fireEvent.press(screen.getByText('Cancel'));
     expect(onClose).toHaveBeenCalledTimes(2);
 
-    fireEvent.press(screen.getByTestId('modal-backdrop', { includeHiddenElements: true }));
+    await fireEvent.press(screen.getByTestId('modal-backdrop', { includeHiddenElements: true }));
     expect(onClose).toHaveBeenCalledTimes(3);
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it('confirms only while the confirm button is enabled', () => {
-    const { rerender } = render(withTheme(<ConfirmModal isConfirmDisabled />));
-    fireEvent.press(screen.getByText('Save'));
+  it('confirms only while the confirm button is enabled', async () => {
+    const { rerender } = await render(withTheme(<ConfirmModal isConfirmDisabled />));
+    await fireEvent.press(screen.getByText('Save'));
     expect(onConfirm).not.toHaveBeenCalled();
 
-    rerender(withTheme(<ConfirmModal />));
-    fireEvent.press(screen.getByText('Save'));
+    await rerender(withTheme(<ConfirmModal />));
+    await fireEvent.press(screen.getByText('Save'));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
   it.each([
     [400, 360],
     [900, 400],
-  ])('on a screen %i wide is %i wide', (width, dialogWidth) => {
+  ])('on a screen %i wide is %i wide', async (width, dialogWidth) => {
     jest.spyOn(Dimensions, 'get').mockReturnValue({ fontScale: 1, height: 400, scale: 1, width });
-    render(withTheme(<ConfirmModal />));
+    await render(withTheme(<ConfirmModal />));
 
     expect(dialogStyle().width).toBe(dialogWidth);
   });
@@ -110,11 +105,11 @@ describe('Modal', () => {
 
     const sendKeyboardEvent = (name: string) => act(() => listeners[name](keyboardEvent));
 
-    const layOut = (contentHeight: number) => {
-      fireEvent(screen.getByTestId('modal-screen'), 'layout', {
+    const layOut = async (contentHeight: number) => {
+      await fireEvent(screen.getByTestId('modal-screen'), 'layout', {
         nativeEvent: { layout: { height: 800 } },
       });
-      fireEvent(screen.getByTestId('modal-content'), 'layout', {
+      await fireEvent(screen.getByTestId('modal-content'), 'layout', {
         nativeEvent: { layout: { height: contentHeight } },
       });
     };
@@ -137,49 +132,49 @@ describe('Modal', () => {
     it.each([
       ['ios', 'keyboardWillShow', 'keyboardWillHide'],
       ['android', 'keyboardDidShow', 'keyboardDidHide'],
-    ])('moves above it and back on the events %s sends', (_os, showEvent, hideEvent) => {
-      render(withInsets(<ConfirmModal />));
-      layOut(300);
+    ])('moves above it and back on the events %s sends', async (_os, showEvent, hideEvent) => {
+      await render(withInsets(<ConfirmModal />));
+      await layOut(300);
       expect(dialogStyle()).toMatchObject({ marginBottom: 0, marginVertical: 0 });
 
-      sendKeyboardEvent(showEvent);
+      await sendKeyboardEvent(showEvent);
       expect(dialogStyle().marginBottom).toBe(270);
 
-      sendKeyboardEvent(hideEvent);
+      await sendKeyboardEvent(hideEvent);
       expect(dialogStyle().marginBottom).toBe(0);
     });
 
-    it('keeps its buttons above it when the dialog is too tall', () => {
-      render(withInsets(<ConfirmModal />));
-      layOut(550);
+    it('keeps its buttons above it when the dialog is too tall', async () => {
+      await render(withInsets(<ConfirmModal />));
+      await layOut(550);
 
-      sendKeyboardEvent('keyboardWillShow');
+      await sendKeyboardEvent('keyboardWillShow');
 
       expect(dialogStyle().marginBottom).toBe(370);
     });
 
-    it('opens above one that is already up', () => {
+    it('opens above one that is already up', async () => {
       jest.spyOn(Keyboard, 'metrics').mockReturnValue(keyboardEvent.endCoordinates);
-      render(withInsets(<ConfirmModal />));
-      layOut(300);
+      await render(withInsets(<ConfirmModal />));
+      await layOut(300);
 
       expect(dialogStyle().marginBottom).toBe(270);
     });
 
-    it('listens only while open', () => {
-      const { rerender } = render(withInsets(<ConfirmModal isOpen={false} />));
+    it('listens only while open', async () => {
+      const { rerender } = await render(withInsets(<ConfirmModal isOpen={false} />));
       expect(listeners).toEqual({});
 
-      rerender(withInsets(<ConfirmModal />));
+      await rerender(withInsets(<ConfirmModal />));
       expect(Object.keys(listeners)).toHaveLength(4);
 
-      rerender(withInsets(<ConfirmModal isOpen={false} />));
+      await rerender(withInsets(<ConfirmModal isOpen={false} />));
       expect(listeners).toEqual({});
     });
   });
 
-  it('shows only the footer content it is given', () => {
-    render(
+  it('shows only the footer content it is given', async () => {
+    await render(
       withTheme(
         <Modal handleModalClose={onClose} isModalOpen>
           <Modal.Header title="Add Task" />
@@ -197,7 +192,7 @@ describe('Modal', () => {
 });
 
 describe('Alert', () => {
-  it('shows its content only while open', () => {
+  it('shows its content only while open', async () => {
     const alert = (isOpen: boolean) =>
       withTheme(
         <Alert
@@ -207,14 +202,14 @@ describe('Alert', () => {
           type={AlertType.INFO}
         />,
       );
-    const { rerender } = render(alert(false));
+    const { rerender } = await render(alert(false));
     expect(screen.queryByText('Confirm')).toBeNull();
 
-    rerender(alert(true));
+    await rerender(alert(true));
     expect(screen.getByText('Confirm')).toBeTruthy();
 
-    rerender(alert(false));
-    act(() => jest.runAllTimers());
+    await rerender(alert(false));
+    await act(() => jest.runAllTimers());
     expect(screen.queryByText('Confirm')).toBeNull();
   });
 
@@ -225,9 +220,9 @@ describe('Alert', () => {
     [AlertType.SAVED, 'SavedIcon', palette.secondary],
     [AlertType.SUCCESS, 'SuccessIcon', palette.success],
     [AlertType.WARNING, 'WarningIcon', palette.warning],
-  ])('shows its icon and text and confirms when %s', (type, icon, colors) => {
+  ])('shows its icon and text and confirms when %s', async (type, icon, colors) => {
     const onConfirm = jest.fn();
-    render(
+    await render(
       withTheme(
         <Alert isAlertOpen onClose={jest.fn()} onConfirm={onConfirm} type={type}>
           <Alert.Title>Task saved</Alert.Title>
@@ -238,27 +233,26 @@ describe('Alert', () => {
       ),
     );
 
-    const iconBox = screen.UNSAFE_getByType(icon as never).parent;
+    const iconBox = getByHostType(icon).parent;
     expect(StyleSheet.flatten(iconBox?.props.style).backgroundColor).toBe(colors[50]);
-    const [, confirmButton] = screen.UNSAFE_getAllByType(Button);
-    expect(confirmButton.props.style).toMatchObject({
+    expect(screen.getAllByTestId('button-container').at(-1)).toHaveStyle({
       backgroundColor: colors[500],
     });
     expect(screen.getByText('Task saved')).toBeTruthy();
     expect(screen.getByText('See it in your list')).toBeTruthy();
     expect(screen.queryByText('Cancel')).toBeNull();
 
-    fireEvent.press(screen.getByText('Confirm'));
+    await fireEvent.press(screen.getByText('Confirm'));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
   it.each([
     [AlertPosition.BOTTOM, '100%', 'auto', 0],
     [AlertPosition.CENTER, '80%', undefined, 1],
-  ])('cancels and closes at the %s', (position, width, marginTop, closeButtons) => {
+  ])('cancels and closes at the %s', async (position, width, marginTop, closeButtons) => {
     const onCancel = jest.fn();
     const onClose = jest.fn();
-    render(
+    await render(
       withTheme(
         <Alert
           cancelText="Keep"
@@ -274,24 +268,24 @@ describe('Alert', () => {
 
     expect(dialogStyle().width).toBe(width);
     expect(dialogStyle().marginTop).toBe(marginTop);
-    expect(screen.UNSAFE_queryAllByType('CloseIcon' as never)).toHaveLength(closeButtons);
+    expect(queryAllByHostType('CloseIcon')).toHaveLength(closeButtons);
 
-    fireEvent.press(screen.getByText('Keep'));
+    await fireEvent.press(screen.getByText('Keep'));
     expect(onCancel).toHaveBeenCalledTimes(1);
 
-    fireEvent.press(screen.getByTestId('modal-backdrop', { includeHiddenElements: true }));
+    await fireEvent.press(screen.getByTestId('modal-backdrop', { includeHiddenElements: true }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('closes from the close button', () => {
+  it('closes from the close button', async () => {
     const onClose = jest.fn();
-    render(
+    await render(
       withTheme(
         <Alert isAlertOpen onClose={onClose} onConfirm={jest.fn()} type={AlertType.INFO} />,
       ),
     );
 
-    fireEvent.press(screen.UNSAFE_getByType('CloseIcon' as never));
+    await fireEvent.press(getByHostType('CloseIcon'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

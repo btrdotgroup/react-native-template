@@ -2,9 +2,9 @@ import { DdSdkReactNative } from '@datadog/mobile-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { TextInput } from 'react-native';
 
 import App from '../app';
+import { queryAllByHostType } from '../test-utils';
 
 const mockRequest = jest.fn();
 
@@ -81,16 +81,16 @@ const settle = (milliseconds = 1000) =>
 
 const press = async (label: string) => {
   const matches = screen.getAllByText(label);
-  fireEvent.press(matches[matches.length - 1]);
+  await fireEvent.press(matches[matches.length - 1]);
   await settle();
 };
 
 const logIn = async (user: typeof ada) => {
-  fireEvent.changeText(screen.getByPlaceholderText('(999) 999-9999'), user.phone);
-  fireEvent.press(screen.getByRole('checkbox'));
+  await fireEvent.changeText(screen.getByPlaceholderText('(999) 999-9999'), user.phone);
+  await fireEvent.press(screen.getByRole('checkbox'));
   await press('Send OTP');
   for (const [index, digit] of ['1', '2', '3', '4'].entries()) {
-    fireEvent.changeText(screen.UNSAFE_getAllByType(TextInput).slice(-4)[index], digit);
+    await fireEvent.changeText(queryAllByHostType('TextInput').slice(-4)[index], digit);
     await settle();
   }
   await press('Verify OTP');
@@ -112,7 +112,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
   mockRequest.mockImplementation(answer);
-  render(<App />);
+  await render(<App />);
   await settle(3000);
 });
 afterEach(() => jest.useRealTimers());

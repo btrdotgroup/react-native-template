@@ -86,30 +86,36 @@ export const AuthContextProvider: React.FC<PropsWithChildren> = ({ children }) =
     setIsUserAuthenticated(false);
   }, [clearAccessToken]);
 
-  const sendOTP = useCallback(async (phoneNumber: PhoneNumber) => {
-    setIsSendOTPLoading(true);
-    const { error } = await authService.sendOTP(phoneNumber);
-    if (error) {
+  const sendOTP = useCallback(
+    async (phoneNumber: PhoneNumber) => {
+      setIsSendOTPLoading(true);
+      const { error } = await authService.sendOTP(phoneNumber);
+      if (error) {
+        setIsSendOTPLoading(false);
+        throw error;
+      }
       setIsSendOTPLoading(false);
-      throw error;
-    }
-    setIsSendOTPLoading(false);
-  }, [authService]);
+    },
+    [authService],
+  );
 
-  const verifyOTP = useCallback(async (otp: string, phoneNumber: PhoneNumber) => {
-    setIsVerifyOTPLoading(true);
-    const { data, error } = await authService.verifyOTP(otp, phoneNumber);
+  const verifyOTP = useCallback(
+    async (otp: string, phoneNumber: PhoneNumber) => {
+      setIsVerifyOTPLoading(true);
+      const { data, error } = await authService.verifyOTP(otp, phoneNumber);
 
-    if (data) {
-      const token = new AccessToken({ ...data });
-      await setAccessToken(token);
-      setIsUserAuthenticated(true);
-      setIsVerifyOTPLoading(false);
-    } else {
-      setIsVerifyOTPLoading(false);
-      throw error;
-    }
-  }, [authService, setAccessToken]);
+      if (data) {
+        const token = new AccessToken({ ...data });
+        await setAccessToken(token);
+        setIsUserAuthenticated(true);
+        setIsVerifyOTPLoading(false);
+      } else {
+        setIsVerifyOTPLoading(false);
+        throw error;
+      }
+    },
+    [authService, setAccessToken],
+  );
 
   return (
     <AuthContext.Provider

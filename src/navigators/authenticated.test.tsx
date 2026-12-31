@@ -3,8 +3,8 @@ import { act, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { PaperProvider } from 'react-native-paper';
 
-import { FullScreenSpinner } from '../components';
 import { useAccountContext, useAuthContext } from '../contexts';
+import { queryAllByHostType } from '../test-utils';
 import { theme } from '../theme';
 import { palette } from '../theme/palette';
 
@@ -30,7 +30,7 @@ const logout = jest.fn();
 const renderStack = async (account: object) => {
   (useAuthContext as jest.Mock).mockReturnValue({ logout });
   (useAccountContext as jest.Mock).mockReturnValue({ getAccountDetails, ...account });
-  render(
+  await render(
     <PaperProvider theme={theme}>
       <NavigationContainer>
         <AuthenticatedStack />
@@ -50,8 +50,7 @@ it('shows the tabs, with the open one in the primary color', async () => {
 
   expect(screen.getByText('Dashboard screen')).toBeTruthy();
   // Each tab draws its active icon first, then its inactive one.
-  const iconColors = (name: string) =>
-    screen.UNSAFE_getAllByType(name as never).map(icon => icon.props.fill);
+  const iconColors = (name: string) => queryAllByHostType(name).map(icon => icon.props.fill);
   const colors = [theme.colors.primary, palette.secondary[400]];
   expect(iconColors('HomeIcon')).toEqual(colors);
   expect(iconColors('PersonIcon')).toEqual(colors);
@@ -66,7 +65,7 @@ it('asks a new user to register', async () => {
 it('shows a spinner while the account loads', async () => {
   await renderStack({ isAccountLoading: true });
 
-  expect(screen.UNSAFE_getByType(FullScreenSpinner)).toBeTruthy();
+  expect(screen.getByRole('progressbar').parent).toHaveStyle({ flex: 1, justifyContent: 'center' });
 });
 
 it('logs out when the account can not be loaded', async () => {

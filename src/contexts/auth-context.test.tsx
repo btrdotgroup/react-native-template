@@ -18,7 +18,7 @@ const phoneNumber = new PhoneNumber({ country_code: '91', phone_number: '9999999
 const token = { accountId: 'account-1', token: 'token-1' };
 
 const startApp = async () => {
-  const app = renderHook(() => useAuthContext(), { wrapper: AuthContextProvider });
+  const app = await renderHook(() => useAuthContext(), { wrapper: AuthContextProvider });
   await waitFor(() => expect(app.result.current.isAuthLoading).toBe(false));
   return app;
 };
@@ -38,7 +38,7 @@ afterEach(() => jest.restoreAllMocks());
 it('keeps the user signed in after a restart', async () => {
   const app = await signIn();
   expect(app.result.current.isUserAuthenticated).toBe(true);
-  app.unmount();
+  await app.unmount();
 
   const { result } = await startApp();
   expect(result.current.isUserAuthenticated).toBe(true);
@@ -52,7 +52,7 @@ it('removes the token on sign out', async () => {
   expect(app.result.current.isUserAuthenticated).toBe(false);
   expect(app.result.current.getAccessToken).toThrow('User is not authenticated');
   expect(await Keychain.getGenericPassword({ service })).toBe(false);
-  app.unmount();
+  await app.unmount();
 
   const { result } = await startApp();
   expect(result.current.isUserAuthenticated).toBe(false);

@@ -1,5 +1,13 @@
 import React, { useRef, useState } from 'react';
-import { LayoutRectangle, Modal, Pressable, ScrollView, StyleSheet, View, ViewInstance } from 'react-native';
+import {
+  LayoutRectangle,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  ViewInstance,
+} from 'react-native';
 import { Menu, Surface, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 

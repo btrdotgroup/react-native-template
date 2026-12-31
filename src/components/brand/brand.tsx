@@ -68,10 +68,7 @@ const Brand: React.FC<Props> = ({ height = '100%', width = '100%' }) => {
   );
 
   return (
-    <View
-      testID="brand-img-wrapper"
-      style={{ backgroundColor: colors.primary, height, width }}
-    >
+    <View testID="brand-img-wrapper" style={{ backgroundColor: colors.primary, height, width }}>
       <Animated.View style={[styles.logoContainer, dynamicStyles.logoAnim]}>
         <BrandLogo width={LOGO_SIZE} height={LOGO_SIZE} />
       </Animated.View>

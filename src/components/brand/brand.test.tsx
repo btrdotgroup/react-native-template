@@ -11,14 +11,14 @@ jest.mock('react-native-template/assets/img/logo.svg', () => {
   return () => TestReact.createElement('SvgMock');
 });
 
-test('App renders correctly', () => {
+test('App renders correctly', async () => {
   const component = (
     <PaperProvider theme={theme}>
       <Brand />
     </PaperProvider>
   );
 
-  render(component);
+  await render(component);
 
   const wrapper = screen.getByTestId('brand-img-wrapper');
 

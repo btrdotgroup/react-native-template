@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { AccessibilityInfo, ScrollView } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { ToastContextProvider, useTaskContext } from '../../../contexts';
+import { getByHostType } from '../../../test-utils';
 import { theme } from '../../../theme';
 import { APIError, Task } from '../../../types';
 
@@ -50,6 +51,14 @@ const renderTasks = (tasks = [task]) => {
   return render(taskSection());
 };
 
+const replySlowly = (error?: APIError) =>
+  getTasks.mockImplementation(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        setTimeout(() => (error ? reject(error) : resolve()), 500);
+      }),
+  );
+
 const settle = () =>
   act(async () => {
     await jest.advanceTimersByTimeAsync(1000);
@@ -58,7 +67,7 @@ const settle = () =>
 const pressAddTaskInDialog = async () => {
   const buttons = screen.getAllByText('Add Task');
   await act(async () => {
-    fireEvent.press(buttons[buttons.length - 1]);
+    await fireEvent.press(buttons[buttons.length - 1]);
     await jest.advanceTimersByTimeAsync(1000);
   });
 };
@@ -70,16 +79,16 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-const fillTask = () => {
-  fireEvent.press(screen.getByText('Add Task'));
-  fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Buy bread');
-  fireEvent.changeText(screen.getByPlaceholderText('Description'), 'Wholemeal please');
+const fillTask = async () => {
+  await fireEvent.press(screen.getByText('Add Task'));
+  await fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Buy bread');
+  await fireEvent.changeText(screen.getByPlaceholderText('Description'), 'Wholemeal please');
 };
 
 it('closes the task dialog once the task is added', async () => {
   addTask.mockResolvedValue(undefined);
-  renderTasks();
-  fillTask();
+  await renderTasks();
+  await fillTask();
 
   await pressAddTaskInDialog();
   await settle();
@@ -91,8 +100,8 @@ it('closes the task dialog once the task is added', async () => {
 
 it('keeps the task dialog as it was when adding the task fails', async () => {
   addTask.mockRejectedValue({ message: 'Not saved' });
-  renderTasks();
-  fillTask();
+  await renderTasks();
+  await fillTask();
 
   await pressAddTaskInDialog();
   await settle();
@@ -104,46 +113,46 @@ it('keeps the task dialog as it was when adding the task fails', async () => {
 });
 
 it('goes back to the saved task when an edit is cancelled', async () => {
-  renderTasks();
+  await renderTasks();
   await settle();
-  fireEvent.press(screen.getByText(/Edit/));
-  fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Changed');
+  await fireEvent.press(screen.getByText(/Edit/));
+  await fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Changed');
 
-  fireEvent.press(screen.getByTestId('modal-backdrop', { includeHiddenElements: true }));
-  act(() => jest.runAllTimers());
-  fireEvent.press(screen.getByText(/Edit/));
+  await fireEvent.press(screen.getByTestId('modal-backdrop', { includeHiddenElements: true }));
+  await act(() => jest.runAllTimers());
+  await fireEvent.press(screen.getByText(/Edit/));
 
   expect(screen.getByPlaceholderText('Title').props.value).toBe(task.title);
 });
 
 it('saves an edit without carrying its text over to a task that had the same text', async () => {
-  renderTasks([task, { ...task, id: '2' } as Task]);
-  fireEvent.press(screen.getAllByText(/^Edit$/)[0]);
-  fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Buy bread');
+  await renderTasks([task, { ...task, id: '2' } as Task]);
+  await fireEvent.press(screen.getAllByText(/^Edit$/)[0]);
+  await fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Buy bread');
 
   await act(async () => {
-    fireEvent.press(screen.getByText('Save Changes'));
+    await fireEvent.press(screen.getByText('Save Changes'));
     await jest.advanceTimersByTimeAsync(1000);
   });
   await settle();
   expect(updateTask).toHaveBeenCalledWith({ ...task, title: 'Buy bread' });
   expect(screen.queryByPlaceholderText('Title')).toBeNull();
 
-  fireEvent.press(screen.getAllByText(/^Edit$/)[1]);
+  await fireEvent.press(screen.getAllByText(/^Edit$/)[1]);
   expect(screen.getByPlaceholderText('Title').props.value).toBe(task.title);
 });
 
 it('keeps the typed edit when the task leaves the list', async () => {
-  const { rerender } = renderTasks();
-  fireEvent.press(screen.getByText(/^Edit$/));
-  fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Buy bread');
+  const { rerender } = await renderTasks();
+  await fireEvent.press(screen.getByText(/^Edit$/));
+  await fireEvent.changeText(screen.getByPlaceholderText('Title'), 'Buy bread');
 
   showTasks([]);
-  rerender(taskSection());
+  await rerender(taskSection());
 
   expect(screen.getByPlaceholderText('Title').props.value).toBe('Buy bread');
   await act(async () => {
-    fireEvent.press(screen.getByText('Save Changes'));
+    await fireEvent.press(screen.getByText('Save Changes'));
     await jest.advanceTimersByTimeAsync(1000);
   });
   expect(updateTask).toHaveBeenCalledWith({ ...task, title: 'Buy bread' });
@@ -157,28 +166,28 @@ it('keeps the text when the dialog is closed during a save that then fails', asy
       failSave = reject;
     }),
   );
-  renderTasks();
-  fillTask();
+  await renderTasks();
+  await fillTask();
   await pressAddTaskInDialog();
 
-  fireEvent.press(screen.getByTestId('modal-backdrop', { includeHiddenElements: true }));
+  await fireEvent.press(screen.getByTestId('modal-backdrop', { includeHiddenElements: true }));
   await act(async () => {
     failSave({ message: 'Not saved' });
     await jest.advanceTimersByTimeAsync(1000);
   });
-  fireEvent.press(screen.getByText('Add Task'));
+  await fireEvent.press(screen.getByText('Add Task'));
 
   expect(screen.getByDisplayValue('Buy bread')).toBeTruthy();
 });
 
 it('keeps the delete dialog open when deleting fails', async () => {
   deleteTask.mockRejectedValue({ message: 'Not deleted' });
-  renderTasks();
-  fireEvent.press(screen.getByText(/Delete/));
+  await renderTasks();
+  await fireEvent.press(screen.getByText(/Delete/));
 
   const buttons = screen.getAllByText(/^ ?Delete$/);
   await act(async () => {
-    fireEvent.press(buttons[buttons.length - 1]);
+    await fireEvent.press(buttons[buttons.length - 1]);
     await jest.advanceTimersByTimeAsync(1000);
   });
   await settle();
@@ -190,15 +199,15 @@ it('keeps the delete dialog open when deleting fails', async () => {
 
 it('deletes the task only after confirming', async () => {
   deleteTask.mockResolvedValue(undefined);
-  renderTasks();
+  await renderTasks();
 
-  fireEvent.press(screen.getByText(/Delete/));
+  await fireEvent.press(screen.getByText(/Delete/));
   expect(screen.getByText('Are you sure you want to delete this task?')).toBeTruthy();
   expect(deleteTask).not.toHaveBeenCalled();
 
   const buttons = screen.getAllByText(/^ ?Delete$/);
   await act(async () => {
-    fireEvent.press(buttons[buttons.length - 1]);
+    await fireEvent.press(buttons[buttons.length - 1]);
     await jest.advanceTimersByTimeAsync(1000);
   });
   await settle();
@@ -209,7 +218,8 @@ it('deletes the task only after confirming', async () => {
 });
 
 it('says there are no tasks only once they have loaded', async () => {
-  renderTasks([]);
+  replySlowly();
+  await renderTasks([]);
   expect(screen.getByRole('progressbar')).toBeTruthy();
   expect(screen.queryByText('task:noTaskFound')).toBeNull();
 
@@ -220,15 +230,15 @@ it('says there are no tasks only once they have loaded', async () => {
 });
 
 it('shows why the tasks could not be loaded until trying again works', async () => {
-  getTasks.mockRejectedValue(new APIError({ message: 'Not loaded' }));
-  renderTasks([]);
+  replySlowly(new APIError({ message: 'Not loaded' }));
+  await renderTasks([]);
   await settle();
   expect(screen.getByText('Not loaded')).toBeTruthy();
   expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith('Not loaded');
   expect(screen.queryByText('task:noTaskFound')).toBeNull();
 
-  getTasks.mockResolvedValue(undefined);
-  fireEvent.press(screen.getByText('task:tryAgain'));
+  replySlowly();
+  await fireEvent.press(screen.getByText('task:tryAgain'));
   expect(screen.queryByText('Not loaded')).toBeNull();
   expect(screen.getByRole('progressbar')).toBeTruthy();
   await settle();
@@ -239,12 +249,12 @@ it('shows why the tasks could not be loaded until trying again works', async () 
 });
 
 it('keeps the tasks and shows the error when refreshing fails', async () => {
-  renderTasks();
+  await renderTasks();
   await settle();
-  const refreshControl = () => screen.UNSAFE_getByType(ScrollView).props.refreshControl;
+  const refreshControl = () => getByHostType('RCTScrollView').props.refreshControl;
 
-  getTasks.mockRejectedValue(new APIError({ message: 'Not loaded' }));
-  act(() => refreshControl().props.onRefresh());
+  replySlowly(new APIError({ message: 'Not loaded' }));
+  await act(() => refreshControl().props.onRefresh());
   expect(refreshControl().props.refreshing).toBe(true);
   await settle();
 
@@ -252,16 +262,16 @@ it('keeps the tasks and shows the error when refreshing fails', async () => {
   expect(screen.getByText('Not loaded')).toBeTruthy();
   expect(screen.getByText(task.title)).toBeTruthy();
 
-  fireEvent.press(screen.getByText('task:tryAgain'));
+  await fireEvent.press(screen.getByText('task:tryAgain'));
   expect(refreshControl().props.refreshing).toBe(true);
   await settle();
 });
 
 it('does not announce an error once the screen is gone', async () => {
-  getTasks.mockRejectedValue(new APIError({ message: 'Not loaded' }));
-  const { unmount } = renderTasks([]);
+  replySlowly(new APIError({ message: 'Not loaded' }));
+  const { unmount } = await renderTasks([]);
 
-  unmount();
+  await unmount();
   await settle();
 
   expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
@@ -269,7 +279,7 @@ it('does not announce an error once the screen is gone', async () => {
 
 it('shows a general message when the reply can not be read', async () => {
   getTasks.mockRejectedValue(new TypeError('undefined is not a function'));
-  renderTasks([]);
+  await renderTasks([]);
   await settle();
 
   expect(screen.getByText('error:somethingWrong')).toBeTruthy();

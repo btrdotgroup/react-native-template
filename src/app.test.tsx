@@ -4,12 +4,10 @@ import React from 'react';
 
 import App from './app';
 
-// Note: test renderer must be required after react-native.
-
-test('App', () => {
+test('App', async () => {
   const component = <App />;
 
-  render(component);
+  await render(component);
 
   expect(component).toBeDefined();
 });

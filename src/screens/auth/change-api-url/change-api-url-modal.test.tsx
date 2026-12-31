@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { TextInput } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { ToastContextProvider } from '../../../contexts';
+import { getByHostType } from '../../../test-utils';
 import { theme } from '../../../theme';
 import { LocalStorageService } from '../../../utils/localstorage.service';
 
@@ -17,7 +17,7 @@ const NEW_URL = 'https://new.example.com/api';
 const onClose = jest.fn();
 const setToStorage = jest.spyOn(LocalStorageService, 'setToStorage');
 
-const field = () => screen.UNSAFE_getByType(TextInput);
+const field = () => getByHostType('TextInput');
 const settle = () => act(async () => {});
 
 beforeEach(async () => {
@@ -26,7 +26,7 @@ beforeEach(async () => {
   jest.spyOn(LocalStorageService, 'getFromStorage').mockResolvedValue(SAVED_URL);
   setToStorage.mockResolvedValue(undefined);
 
-  render(
+  await render(
     <PaperProvider theme={theme}>
       <ToastContextProvider>
         <ChangeApiUrlModal handleModalClose={onClose} isModalOpen />
@@ -42,19 +42,19 @@ describe('ChangeApiUrlModal', () => {
   it('keeps the typed URL and saves it', async () => {
     expect(field().props.value).toBe(SAVED_URL);
 
-    fireEvent.changeText(field(), NEW_URL);
+    await fireEvent.changeText(field(), NEW_URL);
     await settle();
     expect(field().props.value).toBe(NEW_URL);
 
-    fireEvent.press(screen.getByText('Save Changes'));
+    await fireEvent.press(screen.getByText('Save Changes'));
     await settle();
     expect(setToStorage).toHaveBeenCalledWith('apiBaseUrl', NEW_URL);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('goes back to the saved URL when cancelled', async () => {
-    fireEvent.changeText(field(), NEW_URL);
-    fireEvent.press(screen.getByText('Cancel'));
+    await fireEvent.changeText(field(), NEW_URL);
+    await fireEvent.press(screen.getByText('Cancel'));
     await settle();
 
     expect(field().props.value).toBe(SAVED_URL);
@@ -63,8 +63,8 @@ describe('ChangeApiUrlModal', () => {
   });
 
   it('does not save an empty URL', async () => {
-    fireEvent.changeText(field(), '');
-    fireEvent.press(screen.getByText('Save Changes'));
+    await fireEvent.changeText(field(), '');
+    await fireEvent.press(screen.getByText('Save Changes'));
     await settle();
 
     expect(screen.getByText('API Base URL can not be empty')).toBeTruthy();

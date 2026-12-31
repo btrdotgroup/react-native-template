@@ -5,6 +5,7 @@ import { PaperProvider } from 'react-native-paper';
 
 import { ProfileStackScreenProps } from '../../../@types/navigation';
 import { ToastContextProvider, useAccountContext, useAuthContext } from '../../contexts';
+import { getByHostType } from '../../test-utils';
 import { theme } from '../../theme';
 import { Account } from '../../types';
 
@@ -40,7 +41,7 @@ const settle = () =>
   });
 
 const renderScreen = async (element: React.ReactElement) => {
-  render(
+  await render(
     <PaperProvider theme={theme}>
       <HeaderHeightContext.Provider value={64}>
         <ToastContextProvider>{element}</ToastContextProvider>
@@ -66,8 +67,8 @@ afterEach(() => jest.useRealTimers());
 
 describe('Profile', () => {
   const confirmDelete = async () => {
-    fireEvent.press(screen.getByText('Delete Account'));
-    fireEvent.press(screen.getByText('Delete'));
+    await fireEvent.press(screen.getByText('Delete Account'));
+    await fireEvent.press(screen.getByText('Delete'));
     await settle();
   };
 
@@ -75,17 +76,17 @@ describe('Profile', () => {
     renderScreen(<Profile {...({ navigation } as unknown as ProfileStackScreenProps<'Home'>)} />),
   );
 
-  it('shows the account and opens the edit screen', () => {
+  it('shows the account and opens the edit screen', async () => {
     expect(screen.getByText('Ada Lovelace')).toBeTruthy();
     expect(screen.getByText('+1 202-555-0143')).toBeTruthy();
 
-    fireEvent.press(screen.UNSAFE_getByType('EditIcon' as never));
+    await fireEvent.press(getByHostType('EditIcon'));
 
     expect(navigation.navigate).toHaveBeenCalledWith('EditProfile');
   });
 
-  it('logs out', () => {
-    fireEvent.press(screen.getByText('Logout'));
+  it('logs out', async () => {
+    await fireEvent.press(screen.getByText('Logout'));
 
     expect(logout).toHaveBeenCalledTimes(1);
   });
@@ -111,8 +112,8 @@ describe('Profile', () => {
 
 describe('EditProfile', () => {
   const save = async () => {
-    fireEvent.changeText(screen.getByPlaceholderText('First Name'), 'Augusta');
-    fireEvent.press(screen.getByText('Save Changes'));
+    await fireEvent.changeText(screen.getByPlaceholderText('First Name'), 'Augusta');
+    await fireEvent.press(screen.getByText('Save Changes'));
     await settle();
   };
 

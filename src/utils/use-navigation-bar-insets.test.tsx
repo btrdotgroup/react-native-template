@@ -18,18 +18,18 @@ const wrapper = ({ children }: PropsWithChildren) => (
 
 afterEach(() => jest.restoreAllMocks());
 
-it('gives the space the navigation bar takes on Android', () => {
+it('gives the space the navigation bar takes on Android', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
 
-  const { result } = renderHook(() => useNavigationBarInsets(), { wrapper });
+  const { result } = await renderHook(() => useNavigationBarInsets(), { wrapper });
 
   expect(result.current).toEqual({ bottom: 48, left: 10, right: 20 });
 });
 
-it('gives no space on iOS', () => {
+it('gives no space on iOS', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
 
-  const { result } = renderHook(() => useNavigationBarInsets(), { wrapper });
+  const { result } = await renderHook(() => useNavigationBarInsets(), { wrapper });
 
   expect(result.current).toEqual({ bottom: 0, left: 0, right: 0 });
 });

@@ -1,5 +1,11 @@
 import React, { forwardRef } from 'react';
-import { Platform, TextInput as NativeTextInput, TextInputProps as NativeTextInputProps, View, ViewStyle } from 'react-native';
+import {
+  Platform,
+  TextInput as NativeTextInput,
+  TextInputProps as NativeTextInputProps,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { HelperText, Text, TextInput } from 'react-native-paper';
 
 import { MAX_FONT_SCALE } from '../../constants';
