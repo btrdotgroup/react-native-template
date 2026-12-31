@@ -46,9 +46,7 @@ const AccountDeleteModal: React.FC<AccountDeleteModalProps> = ({
             onClick={handleDeleteAccountPress}
             kind={ButtonKind.CONTAINED}
             color={ButtonColor.DANGER}
-            startEnhancer={
-              <DeleteIcon width={20} height={20} fill={palette.secondary[50]} />
-            }
+            startEnhancer={<DeleteIcon width={20} height={20} fill={palette.secondary[50]} />}
           >
             Delete
           </Button>

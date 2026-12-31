@@ -20,9 +20,7 @@ describe('APIService', () => {
     const { data, error } = await sendOTPWithFailure();
 
     expect(data).toBeUndefined();
-    expect(error?.message).toBe(
-      'Couldn\'t reach the server. Check your connection and try again.',
-    );
+    expect(error?.message).toBe("Couldn't reach the server. Check your connection and try again.");
   });
 
   test('returns a clear message when a gateway answers for a server that is down', async () => {
@@ -32,9 +30,7 @@ describe('APIService', () => {
     });
 
     expect(data).toBeUndefined();
-    expect(error?.message).toBe(
-      'Couldn\'t reach the server. Check your connection and try again.',
-    );
+    expect(error?.message).toBe("Couldn't reach the server. Check your connection and try again.");
   });
 
   test('returns the message sent by the server when it answers with an error', async () => {

@@ -50,8 +50,7 @@ it('shows the tabs, with the open one in the primary color', async () => {
 
   expect(screen.getByText('Dashboard screen')).toBeTruthy();
   // Each tab draws its active icon first, then its inactive one.
-  const iconColors = (name: string) =>
-    queryAllByHostType(name).map(icon => icon.props.fill);
+  const iconColors = (name: string) => queryAllByHostType(name).map(icon => icon.props.fill);
   const colors = [theme.colors.primary, palette.secondary[400]];
   expect(iconColors('HomeIcon')).toEqual(colors);
   expect(iconColors('PersonIcon')).toEqual(colors);

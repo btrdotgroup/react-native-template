@@ -23,8 +23,10 @@ export enum InputStatus {
   SUCCESS = 'success',
 }
 
-export interface InputProps
-  extends Omit<TextInputProps, 'cursorColor' | 'selectionColor' | 'style'> {
+export interface InputProps extends Omit<
+  TextInputProps,
+  'cursorColor' | 'selectionColor' | 'style'
+> {
   cursorColor?: string;
   disabled?: boolean;
   endEnhancer?: React.ReactNode;
@@ -36,7 +38,10 @@ export interface InputProps
   textAlign?: 'left' | 'center' | 'right';
 }
 
-export type InputRef = Pick<TextInputInstance, 'blur' | 'clear' | 'focus' | 'isFocused' | 'setSelection'>;
+export type InputRef = Pick<
+  TextInputInstance,
+  'blur' | 'clear' | 'focus' | 'isFocused' | 'setSelection'
+>;
 
 export interface PasswordInputProps extends Omit<InputProps, 'endEnhancer' | 'multiline'> {}
 

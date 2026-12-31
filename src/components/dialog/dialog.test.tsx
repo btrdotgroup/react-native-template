@@ -1,12 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import {
-  Dimensions,
-  Keyboard,
-  KeyboardEvent,
-  StyleSheet,
-  Text,
-} from 'react-native';
+import { Dimensions, Keyboard, KeyboardEvent, StyleSheet, Text } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 

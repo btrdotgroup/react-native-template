@@ -102,7 +102,9 @@ describe('Input', () => {
   });
 
   it('shows the message only with an error or success status', async () => {
-    const { rerender } = await renderWithTheme(<Input message="Too short" status={InputStatus.ERROR} />);
+    const { rerender } = await renderWithTheme(
+      <Input message="Too short" status={InputStatus.ERROR} />,
+    );
     expect(screen.getByText('Too short')).toBeTruthy();
 
     await rerender(
@@ -222,7 +224,9 @@ describe('Checkbox and RadioButton', () => {
 
 describe('FormControl', () => {
   it('shows the error only when there is one', async () => {
-    const { rerender } = await renderWithTheme(<FormControl label="Title" error="Title is required" />);
+    const { rerender } = await renderWithTheme(
+      <FormControl label="Title" error="Title is required" />,
+    );
     expect(screen.getByText('Title is required')).toBeTruthy();
 
     await rerender(
