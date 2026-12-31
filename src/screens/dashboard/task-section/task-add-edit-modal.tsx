@@ -22,7 +22,7 @@ const TaskAddEditModal: React.FC<TaskAddEditModalProps> = ({
   onTaskOperationComplete,
   onTaskOperationFailure,
   setModalOpen,
-  task,
+  task = null,
   taskOperation,
 }) => {
   const styles = useTaskAddEditModalStyles();
@@ -113,10 +113,6 @@ const TaskAddEditModal: React.FC<TaskAddEditModalProps> = ({
       </Modal.Footer>
     </Modal>
   );
-};
-
-TaskAddEditModal.defaultProps = {
-  task: null,
 };
 
 export default TaskAddEditModal;

@@ -31,7 +31,7 @@ Paths: [`ios/Podfile`](../ios/Podfile), generated `Pods/`, and `Podfile.lock` in
 
 ## Xcode version
 
-React Native 0.76 builds with Xcode 26.0 to 26.3, and CI uses 26.3. Xcode 26.4 and later, Xcode 27 included, stop with `call to consteval function ... is not a constant expression` in the `fmt` pod. Install 26.3 next to any other Xcode:
+CI builds with Xcode 26.3. The app also builds with Xcode 27.3. To install 26.3 next to any other Xcode:
 
 ```sh
 brew install xcodesorg/made/xcodes
@@ -39,6 +39,8 @@ xcodes install 26.3
 xcodes select 26.3
 ```
 
-Xcode 26 doesn't run on macOS 27, and Xcode 27 runs only on Apple silicon Macs. So a Mac on macOS 27 can't build the iOS app until the template moves to Xcode 27.
+Xcode 26 doesn't run on macOS 27, so use Xcode 27 there. Xcode 27 runs only on Apple silicon Macs.
+
+If Xcode offers to update the project to its recommended settings, decline: CI still builds with Xcode 26.3.
 
 If the build stops with `cannot execute tool 'metal' due to missing Metal Toolchain`, download it once with `xcodebuild -downloadComponent MetalToolchain`.

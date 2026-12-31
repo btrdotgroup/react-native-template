@@ -86,7 +86,7 @@ const PhoneAuthForm: React.FC<PhoneAuthFormProps> = ({ onSuccess, onError }) => 
           </View>
           {formik.touched.phoneNumber && formik.errors.phoneNumber ? (
             <HelperText
-              maxFontSizeMultiplier={null}
+              maxFontSizeMultiplier={0}
               type="error"
               padding="none"
               style={styles.errorText}

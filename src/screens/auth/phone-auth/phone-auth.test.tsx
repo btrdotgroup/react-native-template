@@ -37,8 +37,8 @@ const settle = () =>
 
 const placeCountryButton = ({ height, y }: { height: number; y: number }) =>
   jest
-    .requireActual('react-native/jest/MockNativeMethods')
-    .measureInWindow.mockImplementation((onSuccess: MeasureInWindowOnSuccessCallback) =>
+    .requireActual('@react-native/jest-preset/jest/MockNativeMethods')
+    .default.measureInWindow.mockImplementation((onSuccess: MeasureInWindowOnSuccessCallback) =>
       onSuccess(16, y, 60, height),
     );
 

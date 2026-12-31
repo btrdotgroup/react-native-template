@@ -1,1 +1,1 @@
-Fixes a privacy problem: after someone logged out or deleted their account, the next person to log in on the same phone could see their tasks. Each person now sees only their own tasks and profile. If tasks can't be loaded, the Tasks screen says so and lets you try again, and it shows a spinner while they load.
+Updates the app to React Native 0.89. Every screen works as before, and users stay signed in. On Android, the app now fills the whole screen, with the status bar and navigation bar drawn over it.

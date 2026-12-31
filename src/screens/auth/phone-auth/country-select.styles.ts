@@ -2,6 +2,7 @@ import { LayoutRectangle, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { useAppTheme } from '../../../theme';
 import { palette } from '../../../theme/palette';
+import { useNavigationBarInsets } from '../../../utils';
 
 const MENU_MAX_HEIGHT = 216;
 
@@ -10,10 +11,11 @@ export const useCountrySelectStyles = (
 ) => {
   const { radius, spacing } = useAppTheme();
   const { height: windowHeight } = useWindowDimensions();
+  const { bottom } = useNavigationBarInsets();
 
   const spaceAbove = buttonLayout.y;
   const buttonBottom = buttonLayout.y + buttonLayout.height;
-  const spaceBelow = windowHeight - buttonBottom;
+  const spaceBelow = windowHeight - bottom - buttonBottom;
   const opensBelow = spaceBelow >= Math.min(MENU_MAX_HEIGHT, spaceAbove);
 
   return StyleSheet.create({
@@ -28,7 +30,7 @@ export const useCountrySelectStyles = (
       left: buttonLayout.x,
       position: 'absolute',
       ...(opensBelow
-        ? { bottom: 0, top: buttonBottom }
+        ? { bottom, top: buttonBottom }
         : { height: spaceAbove, justifyContent: 'flex-end', top: 0 }),
     },
     menu: {

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React, { useState } from 'react';
-import { TextInput } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { theme } from '../../theme';
@@ -52,6 +52,19 @@ describe('Button', () => {
     renderWithTheme(<Button startEnhancer="+">Add</Button>);
 
     expect(screen.getByText('+')).toBeTruthy();
+  });
+
+  it('leaves no gap beside an icon without a label', () => {
+    const icon = <View testID="icon" />;
+    const getGap = () =>
+      StyleSheet.flatten(screen.getByTestId('button-icon-container').parent?.parent?.props.style).gap;
+
+    const { unmount } = renderWithTheme(<Button startEnhancer={icon}>Edit</Button>);
+    expect(getGap()).toBe(theme.spacing.sm);
+    unmount();
+
+    renderWithTheme(<Button startEnhancer={icon} />);
+    expect(getGap()).toBe(0);
   });
 
   it.each(Object.values(ButtonKind))('shows its label and end icon when %s', kind => {

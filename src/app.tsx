@@ -1,6 +1,7 @@
 import 'react-native-gesture-handler';
 import { DatadogProvider } from '@datadog/mobile-react-native';
 import React, { useCallback } from 'react';
+import { StatusBar } from 'react-native';
 import ErrorBoundary from 'react-native-error-boundary';
 import { PaperProvider, Portal } from 'react-native-paper';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
@@ -19,6 +20,7 @@ const App = () => {
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <StatusBar barStyle="dark-content" />
       <PaperProvider theme={theme}>
         <ErrorBoundary
           onError={(e, stack) => Logger.error(`App Error: ${e} ${stack}`)}

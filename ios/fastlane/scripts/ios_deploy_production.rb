@@ -218,6 +218,15 @@ def ios_deploy_production!(options = {})
   UI.message('🏗️ Building production IPA...')
   derived_data_path = ENV['DERIVED_DATA_PATH'] || File.expand_path('~/Library/Developer/Xcode/DerivedData')
 
+  # Datadog's Swift packages can't take a provisioning profile, so only the app target gets it.
+  update_code_signing_settings(
+    path: xcodeproj,
+    use_automatic_signing: false,
+    targets: [scheme],
+    sdk: 'iphoneos*',
+    profile_name: profile_name
+  )
+
   build_app(
     workspace: workspace,
     scheme: scheme,
@@ -227,7 +236,6 @@ def ios_deploy_production!(options = {})
     derived_data_path: derived_data_path,
     xcargs: "CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=\"Apple Distribution\" " \
             "DEVELOPMENT_TEAM=#{team_id} " \
-            "PROVISIONING_PROFILE_SPECIFIER=\"#{profile_name}\" " \
             "PRODUCT_BUNDLE_IDENTIFIER=#{app_identifier}",
     export_options: {
       compileBitcode: false,
@@ -249,7 +257,7 @@ def ios_deploy_production!(options = {})
   app_path = Dir['temp_payload/Payload/*.app'].first
   UI.user_error!('❌ .app bundle not found') unless app_path
 
-  hermes_bin = File.join(app_path, 'Frameworks/hermes.framework/hermes')
+  hermes_bin = File.join(app_path, 'Frameworks/hermesvm.framework/hermesvm')
   sh <<~BASH
     echo "🔍 Stripping Hermes bitcode..."
     if [ -f "#{hermes_bin}" ]; then

@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { NativeSyntheticEvent, TextInputKeyPressEventData, View } from 'react-native';
+import { TextInputKeyPressEvent, View } from 'react-native';
 
 import { KeyboardKeys } from '../../constants';
 import { InputRef, KeyboardTypes } from '../../types';
@@ -27,10 +27,7 @@ const OTPInput: React.FC<OTPInputProps> = ({ length, otp, setOtp }) => {
     }
   };
 
-  const handleKeyPress = (
-    event: NativeSyntheticEvent<TextInputKeyPressEventData>,
-    index: number,
-  ) => {
+  const handleKeyPress = (event: TextInputKeyPressEvent, index: number) => {
     if (event.nativeEvent.key === KeyboardKeys.BACKSPACE && index > 0 && otp[index] === '') {
       inputsRef.current[index - 1]?.focus();
     }

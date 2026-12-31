@@ -350,6 +350,7 @@ DEPENDENCIES
   fastlane-plugin-versioning
   logger
   mutex_m
+  nkf
   rexml
 
 CHECKSUMS

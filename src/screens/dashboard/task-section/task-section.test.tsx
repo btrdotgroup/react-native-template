@@ -82,6 +82,7 @@ it('closes the task dialog once the task is added', async () => {
   fillTask();
 
   await pressAddTaskInDialog();
+  await settle();
 
   expect(addTask).toHaveBeenCalledWith('Wholemeal please', 'Buy bread');
   expect(screen.getByText('Success')).toBeTruthy();
@@ -94,6 +95,7 @@ it('keeps the task dialog as it was when adding the task fails', async () => {
   fillTask();
 
   await pressAddTaskInDialog();
+  await settle();
 
   expect(screen.getByText('Error')).toBeTruthy();
   expect(screen.getByText('Not saved')).toBeTruthy();
@@ -123,6 +125,7 @@ it('saves an edit without carrying its text over to a task that had the same tex
     fireEvent.press(screen.getByText('Save Changes'));
     await jest.advanceTimersByTimeAsync(1000);
   });
+  await settle();
   expect(updateTask).toHaveBeenCalledWith({ ...task, title: 'Buy bread' });
   expect(screen.queryByPlaceholderText('Title')).toBeNull();
 
@@ -178,6 +181,7 @@ it('keeps the delete dialog open when deleting fails', async () => {
     fireEvent.press(buttons[buttons.length - 1]);
     await jest.advanceTimersByTimeAsync(1000);
   });
+  await settle();
 
   expect(screen.getByText('Error')).toBeTruthy();
   expect(screen.getByText('Not deleted')).toBeTruthy();
@@ -197,6 +201,7 @@ it('deletes the task only after confirming', async () => {
     fireEvent.press(buttons[buttons.length - 1]);
     await jest.advanceTimersByTimeAsync(1000);
   });
+  await settle();
 
   expect(deleteTask).toHaveBeenCalledWith(task);
   expect(screen.getByText('Success')).toBeTruthy();

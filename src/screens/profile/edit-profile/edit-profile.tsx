@@ -1,5 +1,7 @@
+import { useHeaderHeight } from '@react-navigation/elements';
 import React from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, FormControl, Input } from 'react-native-template/src/components';
 
 import { ProfileStackScreenProps } from '../../../../@types/navigation';
@@ -11,6 +13,8 @@ import { useEditProfileStyles } from './edit-profile.styles';
 import useProfileUpdateForm from './profile-update-form.hook';
 
 const EditProfile: React.FC<ProfileStackScreenProps<'EditProfile'>> = ({ navigation }) => {
+  const headerHeight = useHeaderHeight();
+  const { top } = useSafeAreaInsets();
   const styles = useEditProfileStyles();
   const { showToast } = useToastContext();
 
@@ -40,8 +44,8 @@ const EditProfile: React.FC<ProfileStackScreenProps<'EditProfile'>> = ({ navigat
   return (
     <ProfileLayout>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+        behavior="padding"
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : top + headerHeight}
         style={styles.container}
       >
         <View style={styles.fields}>

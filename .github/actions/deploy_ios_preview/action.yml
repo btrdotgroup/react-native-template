@@ -64,7 +64,6 @@ runs:
       shell: bash
 
     - name: Cache CocoaPods
-      id: pods-cache
       uses: actions/cache@v5
       with:
         path: |
@@ -82,7 +81,7 @@ runs:
         path: |
           ~/Library/Caches/org.swift.swiftpm
           ~/Library/Developer/Xcode/DerivedData/SourcePackages
-        key: ${{ runner.os }}-spm-${{ hashFiles('ios/Package.resolved', 'ios/Package.swift', 'ios/Podfile.lock') }}
+        key: ${{ runner.os }}-spm-${{ hashFiles('ios/Boilerplate.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'ios/Podfile.lock') }}
         restore-keys: |
           ${{ runner.os }}-spm-
 
@@ -97,10 +96,7 @@ runs:
     - name: Install CocoaPods dependencies
       working-directory: ios
       shell: bash
-      run: |
-        if [[ "${{ steps.pods-cache.outputs.cache-hit }}" != "true" ]]; then
-          RCT_NEW_ARCH_ENABLED=1 bundle exec pod install
-        fi
+      run: bundle exec pod install
 
     - name: Set up SSH for Match
       uses: webfactory/ssh-agent@v0.10.0

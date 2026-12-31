@@ -1,16 +1,20 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { useAppTheme } from '../../theme';
+import { useKeyboardTop, useNavigationBarInsets } from '../../utils';
 
 const BOTTOM_OFFSET = 50;
 
 export const useToastListStyles = () => {
+  const { bottom } = useNavigationBarInsets();
+  const { height } = useWindowDimensions();
+  const keyboardTop = useKeyboardTop(Platform.OS === 'android');
   const { colors, radius, spacing } = useAppTheme();
 
   return StyleSheet.create({
     stack: {
       alignItems: 'center',
-      bottom: BOTTOM_OFFSET,
+      bottom: BOTTOM_OFFSET + Math.max(bottom, height - keyboardTop),
       gap: spacing.sm,
       left: 0,
       position: 'absolute',

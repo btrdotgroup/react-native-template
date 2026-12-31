@@ -35,9 +35,11 @@ const ChangeApiUrlButton = () => {
     isNonProdEnv && (
       <>
         <View style={styles.buttonContainer}>
-          <Button onClick={() => setIsChangeAPIUrlModalOpen(true)} kind={ButtonKind.LINK}>
-            <GearIcon width={24} height={24} fill={palette.secondary[100]} />
-          </Button>
+          <Button
+            kind={ButtonKind.LINK}
+            onClick={() => setIsChangeAPIUrlModalOpen(true)}
+            startEnhancer={<GearIcon width={24} height={24} fill={palette.secondary[100]} />}
+          />
         </View>
         <ChangeApiUrlModal
           handleModalClose={() => setIsChangeAPIUrlModalOpen(false)}

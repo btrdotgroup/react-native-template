@@ -34,9 +34,12 @@ const ProfileInfoSection: React.FC<ProfileInfoSectionProps> = ({
         <Text variant="headlineSmall" style={styles.name}>
           {accountDetails?.displayName()}
         </Text>
-        <Button onClick={handleEditProfilePress} kind={ButtonKind.LINK} size={ButtonSize.COMPACT}>
-          <EditIcon width={20} height={20} fill={colors.primary} />
-        </Button>
+        <Button
+          kind={ButtonKind.LINK}
+          onClick={handleEditProfilePress}
+          size={ButtonSize.COMPACT}
+          startEnhancer={<EditIcon width={20} height={20} fill={colors.primary} />}
+        />
       </View>
       <Text variant="bodySmall">{accountDetails?.phoneNumber.getFormattedPhoneNumber()}</Text>
     </View>

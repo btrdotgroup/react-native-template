@@ -1,9 +1,10 @@
 import React, { useRef, useEffect, useMemo } from 'react';
-import { Animated, Dimensions, DimensionValue, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, DimensionValue, Text, View } from 'react-native';
 import BrandLogo from 'react-native-template/assets/img/logo.svg';
 import { SpinnerSize, SpinnerTypes } from 'react-native-template/src/types/spinner';
 
 import { useAppTheme } from '../../theme';
+import { useNavigationBarInsets } from '../../utils';
 import Spinner from '../loading/spinner';
 
 import { styles } from './brand.styles';
@@ -25,6 +26,7 @@ const Brand: React.FC<Props> = ({ height = '100%', width = '100%' }) => {
   const logoOpacity = useRef(new Animated.Value(1)).current;
   const textOpacity = useRef(new Animated.Value(0)).current;
   const { colors } = useAppTheme();
+  const { bottom } = useNavigationBarInsets();
 
   useEffect(() => {
     /**
@@ -56,13 +58,12 @@ const Brand: React.FC<Props> = ({ height = '100%', width = '100%' }) => {
   }, []);
 
   const dynamicStyles = useMemo(
-    () =>
-      StyleSheet.create({
-        logoAnim: {
-          transform: [{ translateY }],
-          opacity: logoOpacity,
-        },
-      }),
+    () => ({
+      logoAnim: {
+        transform: [{ translateY }],
+        opacity: logoOpacity,
+      },
+    }),
     [translateY, logoOpacity],
   );
 
@@ -79,7 +80,7 @@ const Brand: React.FC<Props> = ({ height = '100%', width = '100%' }) => {
         <Text style={styles.centerText}>Better.</Text>
       </Animated.View>
 
-      <Animated.View style={styles.spinnerWrapper}>
+      <Animated.View style={[styles.spinnerWrapper, { bottom }]}>
         <Spinner size={SpinnerSize.LARGE} type={SpinnerTypes.SECONDARY} />
       </Animated.View>
     </View>

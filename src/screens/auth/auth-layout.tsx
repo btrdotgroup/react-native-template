@@ -1,8 +1,10 @@
 import React, { PropsWithChildren } from 'react';
 import { Keyboard, Platform, TouchableWithoutFeedback, View, Text, ScrollView, KeyboardAvoidingView, StyleSheet, StatusBar } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '../../theme';
 import { palette } from '../../theme/palette';
+import { useNavigationBarInsets } from '../../utils';
 
 import ChangeApiUrlButton from './change-api-url/change-api-url';
 
@@ -12,6 +14,7 @@ interface AuthLayoutProps {
 }
 
 const useAuthLayoutStyles = () => {
+  const { bottom } = useNavigationBarInsets();
   const { colors, radius, spacing } = useAppTheme();
 
   return StyleSheet.create({
@@ -54,7 +57,7 @@ const useAuthLayoutStyles = () => {
     cardContent: {
       flex: 1,
       paddingTop: spacing['2xl'],
-      paddingBottom: spacing['3xl'],
+      paddingBottom: spacing['3xl'] + bottom,
       paddingHorizontal: '10%',
     },
   });
@@ -65,12 +68,17 @@ const AuthLayout: React.FC<PropsWithChildren<AuthLayoutProps>> = ({
   secondaryTitle,
   children,
 }) => {
+  const { top } = useSafeAreaInsets();
   const styles = useAuthLayoutStyles();
 
   return (
     <View style={styles.container}>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
+        <KeyboardAvoidingView
+          behavior="padding"
+          keyboardVerticalOffset={Platform.OS === 'android' ? top : 0}
+          style={styles.flex}
+        >
           <ScrollView contentContainerStyle={styles.scrollContent} bounces={false}>
             <View style={styles.header}>
               <View style={styles.titleRow}>

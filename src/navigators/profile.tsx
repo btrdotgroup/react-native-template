@@ -15,7 +15,7 @@ const ProfileStack = () => (
       options={{
         headerShown: true,
         title: 'Edit Profile',
-        headerBackTitleVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
         headerStatusBarHeight: 0,
       }}
     />
