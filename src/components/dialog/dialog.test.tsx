@@ -4,7 +4,6 @@ import {
   Dimensions,
   Keyboard,
   KeyboardEvent,
-  KeyboardEventListener,
   StyleSheet,
   Text,
 } from 'react-native';
@@ -107,7 +106,7 @@ describe('Modal', () => {
   describe('with a keyboard', () => {
     const insets = { bottom: 30, left: 0, right: 0, top: 50 };
     const keyboardEvent = { endCoordinates: { screenY: 500 } } as KeyboardEvent;
-    let listeners: Record<string, KeyboardEventListener>;
+    let listeners: Record<string, (event: KeyboardEvent) => void>;
 
     const sendKeyboardEvent = (name: string) => act(() => listeners[name](keyboardEvent));
 

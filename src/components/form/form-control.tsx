@@ -15,7 +15,7 @@ const FormControl: React.FC<PropsWithChildren<FormControlProps>> = ({ children, 
   return (
     <View style={styles.container}>
       {label && (
-        <HelperText maxFontSizeMultiplier={null} type="info" padding="none" style={styles.label}>
+        <HelperText maxFontSizeMultiplier={0} type="info" padding="none" style={styles.label}>
           {label}
         </HelperText>
       )}
@@ -23,7 +23,7 @@ const FormControl: React.FC<PropsWithChildren<FormControlProps>> = ({ children, 
         {children}
       </View>
       {error && (
-        <HelperText maxFontSizeMultiplier={null} type="error" padding="none" style={styles.error}>
+        <HelperText maxFontSizeMultiplier={0} type="error" padding="none" style={styles.error}>
           {error}
         </HelperText>
       )}

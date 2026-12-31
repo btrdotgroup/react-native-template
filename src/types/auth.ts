@@ -25,7 +25,7 @@ export class PhoneNumber {
       const fullNumber = `+${this.countryCode}${this.phoneNumber}`;
       const parsed = phoneUtil.parse(fullNumber, '');
       return phoneUtil.format(parsed, PhoneNumberFormat.INTERNATIONAL);
-    } catch (e) {
+    } catch {
       return `+${this.countryCode}${this.phoneNumber}`;
     }
   }
@@ -36,7 +36,7 @@ export class PhoneNumber {
       const fullNumber = `+${this.countryCode}${this.phoneNumber}`;
       const parsed = phoneUtil.parse(fullNumber, '');
       return phoneUtil.format(parsed, PhoneNumberFormat.NATIONAL);
-    } catch (e) {
+    } catch {
       return this.phoneNumber;
     }
   }

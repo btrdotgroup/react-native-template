@@ -32,6 +32,7 @@ const Button: React.FC<PropsWithChildren<ButtonProps>> = ({
   const styles = useButtonStyles({
     color,
     disabled,
+    hasLabel: Boolean(children),
     iconPosition: hasIcon ? iconPosition : undefined,
     kind,
     shape,

@@ -1,3 +1,4 @@
+import { HeaderHeightContext } from '@react-navigation/elements';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { PaperProvider } from 'react-native-paper';
@@ -41,7 +42,9 @@ const settle = () =>
 const renderScreen = async (element: React.ReactElement) => {
   render(
     <PaperProvider theme={theme}>
-      <ToastContextProvider>{element}</ToastContextProvider>
+      <HeaderHeightContext.Provider value={64}>
+        <ToastContextProvider>{element}</ToastContextProvider>
+      </HeaderHeightContext.Provider>
     </PaperProvider>,
   );
   await settle();

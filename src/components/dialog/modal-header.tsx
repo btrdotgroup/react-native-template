@@ -17,9 +17,11 @@ const ModalHeader: React.FC<ModalHeaderProps> = ({ onClose, textAlign = 'center'
     <View style={styles.header}>
       <Dialog.Title style={[styles.title, { textAlign }]}>{title}</Dialog.Title>
       {onClose && (
-        <Button kind={ButtonKind.LINK} onClick={onClose}>
-          <Close fill={colors.primary} />
-        </Button>
+        <Button
+          kind={ButtonKind.LINK}
+          onClick={onClose}
+          startEnhancer={<Close fill={colors.primary} />}
+        />
       )}
     </View>
   );

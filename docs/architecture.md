@@ -85,7 +85,7 @@ Navigation is defined in `navigators/`; screens consume contexts/hooks and call 
 1. **Data contracts:** Add/extend types in `src/types/`.
 2. **Service call:** Implement API functions in `src/services/` using the shared client.
 3. **State:** If shared, add/extend a context in `src/contexts/` and wire the provider in `src/navigators/main.tsx` if it holds a signed-in user's data, or in `src/app.tsx` if not.
-4. **UI:** Add a screen in `src/screens/`; reuse `components/` where possible.
+4. **UI:** Add a screen in `src/screens/`; reuse `components/` where possible. Android draws the app behind its navigation bar: a screen without the tab bar adds the `bottom` from `useNavigationBarInsets()` to its bottom padding, as [`auth-layout.tsx`](../src/screens/auth/auth-layout.tsx) does.
 5. **Navigation:** Register the screen in a navigator in `src/navigators/`; add typed route params.
 6. **Forms (if any):** Use Formik + Yup; keep schemas close to the screen or shared.
 7. **Strings:** Add copy to `src/translations/` instead of hardcoding.

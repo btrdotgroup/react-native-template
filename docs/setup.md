@@ -28,7 +28,7 @@ Version numbers in this guide are based on the current `main` branch of this rep
    - macOS: `brew install openjdk@17`
    - Linux: `sudo apt-get install openjdk-17-jdk`
    - Windows: install Temurin 17 or Oracle JDK 17 and set `JAVA_HOME`.
-6. **iOS** (macOS only): Xcode 26.3, the version CI uses. React Native 0.76 doesn't build with Xcode 26.4 or later, and the App Store only offers the newest Xcode, so install 26.3 with `brew install xcodesorg/made/xcodes && xcodes install 26.3 && xcodes select 26.3` (it asks for your Apple ID) or from [Apple's downloads page](https://developer.apple.com/download/all/). Xcode 26.3 runs on macOS 15.6 to 26, so a Mac on macOS 27 can't build the iOS app yet: see [Xcode version](troubleshooting.md#xcode-version). CocoaPods comes from the [`Gemfile`](../Gemfile) (`bundle install`).
+6. **iOS** (macOS only): Xcode 26.3, the version CI uses, or Xcode 27. The App Store only offers the newest Xcode; for 26.3 use `brew install xcodesorg/made/xcodes && xcodes install 26.3 && xcodes select 26.3` (it asks for your Apple ID) or [Apple's downloads page](https://developer.apple.com/download/all/). Which Xcode runs on which Mac: see [Xcode version](troubleshooting.md#xcode-version). CocoaPods comes from the [`Gemfile`](../Gemfile) (`bundle install`).
 7. **Android**: Install [Android Studio](https://developer.android.com/studio) (SDK + Emulator). Add to your shell rc:
    - macOS:
      ```sh
@@ -100,11 +100,12 @@ You should see Metro logging requests and the app rendering without red screens.
 - Easiest: open Android Studio → **AVD Manager** → create a Pixel device with a Google APIs system image.
 - CLI (after installing commandline-tools):
   ```sh
-  avdmanager create avd -n myEmu -k "system-images;android-35;google_apis;x86_64" --device "pixel_8"  # Intel/Windows/Linux
-  avdmanager create avd -n myEmu -k "system-images;android-35;google_apis;arm64-v8a" --device "pixel_8"  # Apple Silicon
+  avdmanager create avd -n myEmu -k "system-images;android-37.0;google_apis;x86_64" --device "pixel_8"  # Intel/Windows/Linux
+  avdmanager create avd -n myEmu -k "system-images;android-37.0;google_apis;arm64-v8a" --device "pixel_8"  # Apple Silicon
   emulator -avd myEmu
   ```
 - Start the emulator before running `npm run android`; otherwise React Native cannot auto-launch one.
+- On Android 17, a debug app asks to find nearby devices the first time it opens. Tap **Allow**, or it can't reach Metro. Release builds don't ask.
 
 ### iOS (macOS only)
 

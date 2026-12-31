@@ -1,6 +1,5 @@
 import React from 'react';
-import { TextInputProps } from 'react-native';
-import { TextInput as PaperTextInput } from 'react-native-paper';
+import { TextInputInstance, TextInputProps } from 'react-native';
 
 export enum KeyboardTypes {
   ASCII_CAPABLE = 'ascii-capable',
@@ -37,7 +36,7 @@ export interface InputProps
   textAlign?: 'left' | 'center' | 'right';
 }
 
-export type InputRef = React.ElementRef<typeof PaperTextInput>;
+export type InputRef = Pick<TextInputInstance, 'blur' | 'clear' | 'focus' | 'isFocused' | 'setSelection'>;
 
 export interface PasswordInputProps extends Omit<InputProps, 'endEnhancer' | 'multiline'> {}
 

@@ -14,6 +14,7 @@ const LABEL_SIZES: Record<ButtonSize, TextStyle> = {
 interface ButtonStyleOptions {
   color: ButtonColor;
   disabled: boolean;
+  hasLabel: boolean;
   iconPosition?: 'start' | 'end';
   kind: ButtonKind;
   shape: ButtonShape;
@@ -23,6 +24,7 @@ interface ButtonStyleOptions {
 export const useButtonStyles = ({
   color,
   disabled,
+  hasLabel,
   iconPosition,
   kind,
   shape,
@@ -75,7 +77,7 @@ export const useButtonStyles = ({
       borderWidth: isLink ? 0 : 1,
     } as ViewStyle,
     content: {
-      gap: spacing.sm,
+      gap: hasLabel ? spacing.sm : 0,
       paddingHorizontal,
       paddingVertical: isDense ? spacing.xs : spacing.sm,
       ...(iconPosition === 'start' && { paddingLeft: paddingHorizontal - paperIconMargin }),

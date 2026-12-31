@@ -1,5 +1,6 @@
 import { DdSdkReactNative } from '@datadog/mobile-react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { DefaultTheme } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { useEffect } from 'react';
 import HomeIcon from 'react-native-template/assets/icons/home.svg';
@@ -75,6 +76,7 @@ const AuthenticatedStack = () => {
         tabBarIcon: getTabBarIcon(route.name),
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: palette.secondary[400],
+        tabBarLabelStyle: DefaultTheme.fonts.regular,
       })}
     >
       <Tab.Screen name="Home" component={Dashboard} />

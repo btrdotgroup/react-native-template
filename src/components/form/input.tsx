@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import { Platform, TextInput as NativeTextInput, View, ViewStyle } from 'react-native';
+import { Platform, TextInput as NativeTextInput, TextInputProps as NativeTextInputProps, View, ViewStyle } from 'react-native';
 import { HelperText, Text, TextInput } from 'react-native-paper';
 
 import { MAX_FONT_SCALE } from '../../constants';
@@ -50,7 +50,7 @@ const Input = forwardRef<InputRef, InputProps>(
     return (
       <View style={styles.wrapper}>
         {label && (
-          <HelperText maxFontSizeMultiplier={null} type="info" padding="none" style={styles.label}>
+          <HelperText maxFontSizeMultiplier={0} type="info" padding="none" style={styles.label}>
             {label}
           </HelperText>
         )}
@@ -76,7 +76,7 @@ const Input = forwardRef<InputRef, InputProps>(
           render={inputProps => (
             <View style={styles.row}>
               {renderEnhancer(startEnhancer, styles.enhancer)}
-              <NativeTextInput {...inputProps} />
+              <NativeTextInput {...(inputProps as NativeTextInputProps)} />
               {renderEnhancer(endEnhancer, styles.enhancer)}
             </View>
           )}
@@ -84,7 +84,7 @@ const Input = forwardRef<InputRef, InputProps>(
         />
         {status !== InputStatus.DEFAULT && !!message && (
           <HelperText
-            maxFontSizeMultiplier={null}
+            maxFontSizeMultiplier={0}
             type={status === InputStatus.ERROR ? 'error' : 'info'}
             padding="none"
             style={styles.message}

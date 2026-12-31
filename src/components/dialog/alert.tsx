@@ -58,9 +58,12 @@ const AlertComponent: React.FC<AlertProps> = ({
               <View style={styles.handleBar} />
             ) : (
               <View style={styles.closeButton}>
-                <Button kind={ButtonKind.LINK} onClick={onClose} size={ButtonSize.COMPACT}>
-                  <CloseIcon height={iconSize.lg} width={iconSize.lg} />
-                </Button>
+                <Button
+                  kind={ButtonKind.LINK}
+                  onClick={onClose}
+                  size={ButtonSize.COMPACT}
+                  startEnhancer={<CloseIcon height={iconSize.lg} width={iconSize.lg} />}
+                />
               </View>
             )}
             <View style={styles.icon}>

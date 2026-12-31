@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { DeviceEventEmitter, Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -28,7 +28,10 @@ const wait = (milliseconds: number) => {
 };
 
 beforeEach(() => jest.useFakeTimers());
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
 
 const renderScreen = () =>
   render(
@@ -86,4 +89,24 @@ it('keeps clear of the notch in landscape', () => {
     .UNSAFE_getAllByType(View)
     .map(({ props }) => StyleSheet.flatten(props.style));
   expect(wrappers).toContainEqual(expect.objectContaining({ paddingHorizontal: 59 }));
+});
+
+it('moves above the keyboard on Android', () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  renderScreen();
+  fireEvent.press(screen.getByText('Delete'));
+  const { height } = Dimensions.get('window');
+  const getBottoms = () =>
+    screen.UNSAFE_getAllByType(View).map(({ props }) => StyleSheet.flatten(props.style)?.bottom);
+  expect(getBottoms()).toContain(50);
+
+  act(() => {
+    DeviceEventEmitter.emit('keyboardDidShow', {
+      duration: 0,
+      easing: 'keyboard',
+      endCoordinates: { height: 300, screenX: 0, screenY: height - 300, width: 400 },
+    });
+  });
+
+  expect(getBottoms()).toContain(350);
 });

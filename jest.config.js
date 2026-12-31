@@ -1,5 +1,5 @@
 module.exports = {
-  preset: 'react-native',
+  preset: '@react-native/jest-preset',
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   setupFilesAfterEnv: [
     './node_modules/react-native-gesture-handler/jestSetup.js',
@@ -7,7 +7,7 @@ module.exports = {
   ],
   transform: {
     '^.+\\.[tj]sx?$': 'babel-jest',
-    '^.+\\.ttf$': require.resolve('react-native/jest/assetFileTransformer.js'),
+    '^.+\\.ttf$': require.resolve('@react-native/jest-preset/jest/assetFileTransformer.js'),
   },
   transformIgnorePatterns: [
     'node_modules/(?!(jest-)?react-native|@react-native|@react-native-community|@react-navigation)',

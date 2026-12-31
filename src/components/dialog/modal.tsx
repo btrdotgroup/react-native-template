@@ -4,12 +4,12 @@ import { Dialog, Portal } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ModalProps } from '../../types';
+import { useKeyboardTop } from '../../utils';
 
 import ModalBody from './modal-body';
 import ModalFooter from './modal-footer';
 import ModalHeader from './modal-header';
 import { useModalStyles } from './modal.styles';
-import { useKeyboardTop } from './use-keyboard-top.hook';
 
 const ModalComponent: React.FC<PropsWithChildren<ModalProps>> = ({
   children,
