@@ -20,8 +20,8 @@ it.each([
   ['a color value', '#123456', '#123456'],
   ['an unknown name', 'unknown.500', 'unknown.500'],
   ['a theme entry that is not a color', 'elevation', 'elevation'],
-])('resolves %s', (_, color, expected) => {
-  const { result } = renderHook(() => useThemeColor(color), { wrapper });
+])('resolves %s', async (_, color, expected) => {
+  const { result } = await renderHook(() => useThemeColor(color), { wrapper });
 
   expect(result.current).toBe(expected);
 });

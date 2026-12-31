@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
+import { getByHostType, queryAllByHostType } from '../../test-utils';
 import { theme } from '../../theme';
 import { ButtonKind, InputStatus } from '../../types';
 import {
@@ -26,49 +27,49 @@ beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
 describe('Button', () => {
-  it('calls onClick when pressed', () => {
+  it('calls onClick when pressed', async () => {
     const onClick = jest.fn();
-    renderWithTheme(<Button onClick={onClick}>Save</Button>);
+    await renderWithTheme(<Button onClick={onClick}>Save</Button>);
 
-    fireEvent.press(screen.getByText('Save'));
+    await fireEvent.press(screen.getByText('Save'));
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it.each([{ isLoading: true }, { disabled: true }])('ignores presses with %p', props => {
+  it.each([{ isLoading: true }, { disabled: true }])('ignores presses with %p', async props => {
     const onClick = jest.fn();
-    renderWithTheme(
+    await renderWithTheme(
       <Button {...props} onClick={onClick}>
         Save
       </Button>,
     );
 
-    fireEvent.press(screen.getByText('Save'));
+    await fireEvent.press(screen.getByText('Save'));
 
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('shows a text enhancer as text', () => {
-    renderWithTheme(<Button startEnhancer="+">Add</Button>);
+  it('shows a text enhancer as text', async () => {
+    await renderWithTheme(<Button startEnhancer="+">Add</Button>);
 
     expect(screen.getByText('+')).toBeTruthy();
   });
 
-  it('leaves no gap beside an icon without a label', () => {
+  it('leaves no gap beside an icon without a label', async () => {
     const icon = <View testID="icon" />;
     const getGap = () =>
-      StyleSheet.flatten(screen.getByTestId('button-icon-container').parent?.parent?.props.style).gap;
+      StyleSheet.flatten(screen.getByTestId('button-icon-container').parent?.props.style).gap;
 
-    const { unmount } = renderWithTheme(<Button startEnhancer={icon}>Edit</Button>);
+    const { unmount } = await renderWithTheme(<Button startEnhancer={icon}>Edit</Button>);
     expect(getGap()).toBe(theme.spacing.sm);
-    unmount();
+    await unmount();
 
-    renderWithTheme(<Button startEnhancer={icon} />);
+    await renderWithTheme(<Button startEnhancer={icon} />);
     expect(getGap()).toBe(0);
   });
 
-  it.each(Object.values(ButtonKind))('shows its label and end icon when %s', kind => {
-    renderWithTheme(
+  it.each(Object.values(ButtonKind))('shows its label and end icon when %s', async kind => {
+    await renderWithTheme(
       <Button endEnhancer=">" kind={kind}>
         Next
       </Button>,
@@ -80,31 +81,31 @@ describe('Button', () => {
 });
 
 describe('Input', () => {
-  it('shows a text enhancer while the field is empty', () => {
-    renderWithTheme(<Input placeholder="Amount" startEnhancer="$" />);
+  it('shows a text enhancer while the field is empty', async () => {
+    await renderWithTheme(<Input placeholder="Amount" startEnhancer="$" />);
 
     expect(screen.getByText('$')).toBeVisible();
   });
 
-  it('keeps focus when an icon appears beside the text', () => {
-    const { rerender } = renderWithTheme(<Input value="" />);
-    const field = screen.UNSAFE_getByType(TextInput).instance;
+  it('keeps focus when an icon appears beside the text', async () => {
+    const { rerender } = await renderWithTheme(<Input value="" />);
+    const field = getByHostType('TextInput');
 
-    rerender(
+    await rerender(
       <PaperProvider theme={theme}>
         <Input endEnhancer="Clear" value="Rao" />
       </PaperProvider>,
     );
 
     expect(screen.getByText('Clear')).toBeVisible();
-    expect(screen.UNSAFE_getByType(TextInput).instance).toBe(field);
+    expect(getByHostType('TextInput')).toBe(field);
   });
 
-  it('shows the message only with an error or success status', () => {
-    const { rerender } = renderWithTheme(<Input message="Too short" status={InputStatus.ERROR} />);
+  it('shows the message only with an error or success status', async () => {
+    const { rerender } = await renderWithTheme(<Input message="Too short" status={InputStatus.ERROR} />);
     expect(screen.getByText('Too short')).toBeTruthy();
 
-    rerender(
+    await rerender(
       <PaperProvider theme={theme}>
         <Input message="Too short" />
       </PaperProvider>,
@@ -113,16 +114,16 @@ describe('Input', () => {
     expect(screen.queryByText('Too short')).toBeNull();
   });
 
-  it('cannot be edited when disabled', () => {
-    renderWithTheme(<Input disabled value="Rao" />);
+  it('cannot be edited when disabled', async () => {
+    await renderWithTheme(<Input disabled value="Rao" />);
 
     expect(screen.getByDisplayValue('Rao').props.editable).toBe(false);
   });
 
   it.each([InputStatus.ERROR, InputStatus.SUCCESS])(
     'keeps its %s message when disabled',
-    status => {
-      renderWithTheme(<Input disabled message="Checked" status={status} />);
+    async status => {
+      await renderWithTheme(<Input disabled message="Checked" status={status} />);
 
       expect(screen.getByText('Checked')).toBeTruthy();
     },
@@ -130,8 +131,8 @@ describe('Input', () => {
 });
 
 describe('TextAreaInput', () => {
-  it('accepts several lines', () => {
-    renderWithTheme(<TextAreaInput value="Buy milk" />);
+  it('accepts several lines', async () => {
+    await renderWithTheme(<TextAreaInput value="Buy milk" />);
 
     expect(screen.getByDisplayValue('Buy milk').props.multiline).toBe(true);
   });
@@ -143,35 +144,36 @@ describe('OTPInput', () => {
     return <OTPInput length={4} otp={otp} setOtp={setOtp} />;
   };
 
-  it('moves to the next box on a digit and back on backspace in an empty box', () => {
-    renderWithTheme(<OTPForm />);
-    const inputs = screen.UNSAFE_getAllByType(TextInput);
-    const [focusFirst, focusSecond] = inputs.map(input => {
-      input.instance.focus = jest.fn();
-      return input.instance.focus;
-    });
+  it('moves to the next box on a digit and back on backspace in an empty box', async () => {
+    await renderWithTheme(<OTPForm />);
+    const inputs = queryAllByHostType('TextInput');
+    const focus = jest.spyOn(TextInput.prototype, 'focus').mockClear();
+    const focusedBoxes = () =>
+      focus.mock.contexts.map(({ props }) =>
+        inputs.findIndex(input => input.props.onChangeText === props.onChangeText),
+      );
 
-    fireEvent.changeText(inputs[0], '1');
-    expect(focusSecond).toHaveBeenCalledTimes(1);
+    await fireEvent.changeText(inputs[0], '1');
+    expect(focusedBoxes()).toEqual([1]);
 
-    fireEvent(inputs[0], 'keyPress', { nativeEvent: { key: 'Backspace' } });
-    fireEvent.changeText(inputs[1], '2');
-    fireEvent(inputs[1], 'keyPress', { nativeEvent: { key: 'Backspace' } });
-    expect(focusFirst).not.toHaveBeenCalled();
+    await fireEvent(inputs[0], 'keyPress', { nativeEvent: { key: 'Backspace' } });
+    await fireEvent.changeText(inputs[1], '2');
+    await fireEvent(inputs[1], 'keyPress', { nativeEvent: { key: 'Backspace' } });
+    expect(focusedBoxes()).toEqual([1, 2]);
 
-    fireEvent.changeText(inputs[1], '');
-    fireEvent(inputs[1], 'keyPress', { nativeEvent: { key: 'Backspace' } });
-    expect(focusFirst).toHaveBeenCalledTimes(1);
+    await fireEvent.changeText(inputs[1], '');
+    await fireEvent(inputs[1], 'keyPress', { nativeEvent: { key: 'Backspace' } });
+    expect(focusedBoxes()).toEqual([1, 2, 0]);
     expect(screen.getByDisplayValue('1')).toBeTruthy();
   });
 });
 
 describe('PasswordInput', () => {
-  it('shows and hides the password', () => {
-    renderWithTheme(<PasswordInput value="secret" />);
+  it('shows and hides the password', async () => {
+    await renderWithTheme(<PasswordInput value="secret" />);
     expect(screen.getByDisplayValue('secret').props.secureTextEntry).toBe(true);
 
-    fireEvent.press(screen.getByLabelText('Show password'));
+    await fireEvent.press(screen.getByLabelText('Show password'));
 
     expect(screen.getByDisplayValue('secret').props.secureTextEntry).toBe(false);
     expect(screen.getByLabelText('Hide password')).toBeTruthy();
@@ -179,51 +181,51 @@ describe('PasswordInput', () => {
 });
 
 describe('Checkbox and RadioButton', () => {
-  it('report their state and value', () => {
+  it('report their state and value', async () => {
     const onCheck = jest.fn();
     const onSelect = jest.fn();
-    renderWithTheme(
+    await renderWithTheme(
       <>
         <Checkbox checked label="Agree" onPress={onCheck} />
         <RadioButton label="Daily" onPress={onSelect} selected={false} value="daily" />
       </>,
     );
 
-    fireEvent.press(screen.getByRole('checkbox', { checked: true }));
-    fireEvent.press(screen.getByRole('radio', { selected: false }));
+    await fireEvent.press(screen.getByRole('checkbox', { checked: true }));
+    await fireEvent.press(screen.getByRole('radio', { selected: false }));
 
     expect(onCheck).toHaveBeenCalledWith('Agree');
     expect(onSelect).toHaveBeenCalledWith('daily');
   });
 
-  it('reports a partly selected checkbox as mixed', () => {
-    renderWithTheme(<Checkbox checked indeterminate label="All" onPress={jest.fn()} />);
+  it('reports a partly selected checkbox as mixed', async () => {
+    await renderWithTheme(<Checkbox checked indeterminate label="All" onPress={jest.fn()} />);
 
     expect(screen.getByRole('checkbox', { checked: 'mixed' })).toBeTruthy();
   });
 
-  it('ignore presses when disabled', () => {
+  it('ignore presses when disabled', async () => {
     const onPress = jest.fn();
-    renderWithTheme(
+    await renderWithTheme(
       <>
         <Checkbox disabled label="Agree" onPress={onPress} />
         <RadioButton disabled label="Daily" onPress={onPress} selected value="daily" />
       </>,
     );
 
-    fireEvent.press(screen.getByRole('checkbox'));
-    fireEvent.press(screen.getByRole('radio'));
+    await fireEvent.press(screen.getByRole('checkbox'));
+    await fireEvent.press(screen.getByRole('radio'));
 
     expect(onPress).not.toHaveBeenCalled();
   });
 });
 
 describe('FormControl', () => {
-  it('shows the error only when there is one', () => {
-    const { rerender } = renderWithTheme(<FormControl label="Title" error="Title is required" />);
+  it('shows the error only when there is one', async () => {
+    const { rerender } = await renderWithTheme(<FormControl label="Title" error="Title is required" />);
     expect(screen.getByText('Title is required')).toBeTruthy();
 
-    rerender(
+    await rerender(
       <PaperProvider theme={theme}>
         <FormControl label="Title" error="" />
       </PaperProvider>,

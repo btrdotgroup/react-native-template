@@ -1,1 +1,1 @@
-Your sign-in is now kept in your phone's secure storage. You stay signed in when you update.
+Updates the tools and libraries the app is built and tested with. Every screen looks and works as before.

@@ -23,9 +23,9 @@ const settle = () =>
   });
 
 const register = async (firstName: string) => {
-  fireEvent.changeText(screen.getByPlaceholderText('First Name'), firstName);
-  fireEvent.changeText(screen.getByPlaceholderText('Last Name'), 'Lovelace');
-  fireEvent.press(screen.getByText('Create Account'));
+  await fireEvent.changeText(screen.getByPlaceholderText('First Name'), firstName);
+  await fireEvent.changeText(screen.getByPlaceholderText('Last Name'), 'Lovelace');
+  await fireEvent.press(screen.getByText('Create Account'));
   await settle();
 };
 
@@ -37,7 +37,7 @@ beforeEach(async () => {
     setIsNewUser,
     updateAccountDetails,
   });
-  render(
+  await render(
     <PaperProvider theme={theme}>
       <ToastContextProvider>
         <RegistrationScreen />

@@ -1,5 +1,7 @@
 module.exports = {
   preset: '@react-native/jest-preset',
+  // Jest 29 can't format inline snapshots with Prettier 3.
+  prettierPath: null,
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   setupFilesAfterEnv: [
     './node_modules/react-native-gesture-handler/jestSetup.js',
@@ -16,6 +18,7 @@ module.exports = {
     '<rootDir>/src/**/*.{ts,tsx}',
     '!<rootDir>/src/**/*.test.{ts,tsx}',
     '!<rootDir>/src/**/*.d.ts',
+    '!<rootDir>/src/test-utils.ts',
   ],
   coverageReporters: ['html', 'text', 'text-summary', 'cobertura', 'lcovonly'],
   testMatch: ['**/*.test.ts?(x)', '**/*.test.js?(x)'],
