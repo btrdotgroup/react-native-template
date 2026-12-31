@@ -1,8 +1,8 @@
-import { Toast } from 'native-base';
 import React from 'react';
 import { Alert } from 'react-native';
 
 import { MainScreenProps } from '../../../../@types/navigation';
+import { useToastContext } from '../../../contexts';
 import { AsyncError } from '../../../types';
 import useTimer from '../../../utils/use-timer.hook';
 import AuthLayout from '../auth-layout';
@@ -11,6 +11,7 @@ import OTPForm from './otp-form';
 
 const OTPVerify: React.FC<MainScreenProps<'OTPVerify'>> = ({ route }) => {
   const { countryCode, phoneNumber } = route.params;
+  const { showToast } = useToastContext();
   const sendOTPDelayInMilliseconds = 60_000;
 
   const { startTimer, remainingSecondsStr, isResendEnabled } = useTimer({
@@ -26,7 +27,7 @@ const OTPVerify: React.FC<MainScreenProps<'OTPVerify'>> = ({ route }) => {
   };
 
   const onVerifyOTPSuccess = () => {
-    Toast.show({
+    showToast({
       title: 'OTP verified successfully',
     });
   };

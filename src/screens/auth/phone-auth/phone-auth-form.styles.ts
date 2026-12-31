@@ -1,23 +1,52 @@
-import { useTheme } from 'native-base';
+import { StyleSheet } from 'react-native';
+
+import { useAppTheme } from '../../../theme';
+import { palette } from '../../../theme/palette';
 
 export const usePhoneAuthFormStyles = () => {
-  const { colors, radii } = useTheme();
+  const { colors, radius, spacing } = useAppTheme();
 
-  return {
+  return StyleSheet.create({
+    phoneRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+      width: '100%',
+    },
     inputBox: {
-      borderRadius: radii.md,
+      borderRadius: radius.md,
+      flex: 3,
+      justifyContent: 'center',
     },
     errorStyle: {
-      borderColor: colors.danger[600],
+      borderColor: palette.danger[600],
       borderWidth: 1,
     },
     errorText: {
-      color: colors.danger[600],
+      color: palette.danger[600],
       fontSize: 14,
-      fontWeight: '400' as const,
+      fontWeight: '400',
       lineHeight: 24,
-      marginTop: 4,
+      marginTop: spacing.xs,
       paddingVertical: 0,
     },
-  };
+    privacyRow: {
+      alignItems: 'flex-start',
+      flexDirection: 'row',
+      gap: spacing.sm,
+      marginTop: spacing.sm,
+    },
+    checkbox: {
+      marginTop: spacing.xxs,
+    },
+    privacyText: {
+      alignItems: 'baseline',
+      flex: 1,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+    },
+    link: {
+      color: colors.primary,
+      textDecorationLine: 'underline',
+    },
+  });
 };

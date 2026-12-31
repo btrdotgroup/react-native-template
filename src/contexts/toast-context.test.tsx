@@ -1,0 +1,89 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { PaperProvider } from 'react-native-paper';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { theme } from '../theme';
+
+import { ToastContextProvider, useToastContext } from './index';
+
+const Screen = () => {
+  const { showToast } = useToastContext();
+
+  return (
+    <>
+      <Text onPress={() => showToast({ title: 'Saved', description: 'Your task is saved' })}>
+        Save
+      </Text>
+      <Text onPress={() => showToast({ title: 'Deleted' })}>Delete</Text>
+    </>
+  );
+};
+
+const wait = (milliseconds: number) => {
+  for (let passed = 0; passed < milliseconds; passed += 100) {
+    act(() => jest.advanceTimersByTime(100));
+  }
+};
+
+beforeEach(() => jest.useFakeTimers());
+afterEach(() => jest.useRealTimers());
+
+const renderScreen = () =>
+  render(
+    <PaperProvider theme={theme}>
+      <ToastContextProvider>
+        <Screen />
+      </ToastContextProvider>
+    </PaperProvider>,
+  );
+
+it('shows the title and description, then hides them after five seconds', () => {
+  renderScreen();
+  fireEvent.press(screen.getByText('Save'));
+  wait(4500);
+
+  expect(screen.getByText('Saved')).toBeTruthy();
+  expect(screen.getByText('Your task is saved')).toBeTruthy();
+
+  wait(1500);
+  expect(screen.queryByText('Saved')).toBeNull();
+});
+
+it('keeps an earlier toast on screen when another one is shown', () => {
+  renderScreen();
+  fireEvent.press(screen.getByText('Save'));
+  wait(3000);
+  fireEvent.press(screen.getByText('Delete'));
+
+  expect(screen.getByText('Saved')).toBeTruthy();
+  expect(screen.getByText('Deleted')).toBeTruthy();
+
+  wait(3000);
+  expect(screen.queryByText('Saved')).toBeNull();
+  expect(screen.getByText('Deleted')).toBeTruthy();
+});
+
+it('keeps clear of the notch in landscape', () => {
+  render(
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { height: 393, width: 852, x: 0, y: 0 },
+        insets: { bottom: 21, left: 59, right: 59, top: 0 },
+      }}
+    >
+      <PaperProvider theme={theme}>
+        <ToastContextProvider>
+          <Screen />
+        </ToastContextProvider>
+      </PaperProvider>
+    </SafeAreaProvider>,
+  );
+  fireEvent.press(screen.getByText('Delete'));
+
+  const wrappers = screen
+    .UNSAFE_getAllByType(View)
+    .map(({ props }) => StyleSheet.flatten(props.style));
+  expect(wrappers).toContainEqual(expect.objectContaining({ paddingHorizontal: 59 }));
+});

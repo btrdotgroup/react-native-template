@@ -16,3 +16,4 @@ export { default as Modal } from './dialog/modal';
 export { default as ModalBody } from './dialog/modal-body';
 export { default as ModalFooter } from './dialog/modal-footer';
 export { default as ModalHeader } from './dialog/modal-header';
+export { default as ScreenHeading } from './screen-heading/screen-heading';

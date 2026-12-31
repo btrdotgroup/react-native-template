@@ -1,12 +1,13 @@
-import { Toast } from 'native-base';
 import React, { useEffect, useState } from 'react';
 import Config from 'react-native-config';
 import { FormControl, Input, Modal } from 'react-native-template/src/components';
+import { useToastContext } from 'react-native-template/src/contexts';
 import { ModalProps } from 'react-native-template/src/types';
 import { useLocalStorage } from 'react-native-template/src/utils';
 
 const ChangeApiUrlModal: React.FC<ModalProps> = ({ isModalOpen, handleModalClose }) => {
   const localStorage = useLocalStorage();
+  const { showToast } = useToastContext();
 
   const [apiBaseUrl, setApiBaseUrl] = useState(Config.API_BASE_URL as string);
 
@@ -26,7 +27,7 @@ const ChangeApiUrlModal: React.FC<ModalProps> = ({ isModalOpen, handleModalClose
 
   const handleSaveChanges = async () => {
     if (!apiBaseUrl) {
-      Toast.show({
+      showToast({
         title: 'API Base URL can not be empty',
       });
       return;

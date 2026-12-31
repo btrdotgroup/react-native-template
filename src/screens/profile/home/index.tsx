@@ -1,20 +1,26 @@
-import { Box, Divider, Toast, useTheme, VStack } from 'native-base';
 import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Divider } from 'react-native-paper';
 import DeleteIcon from 'react-native-template/assets/icons/delete.svg';
 import LogoutIcon from 'react-native-template/assets/icons/logout.svg';
 import { Button } from 'react-native-template/src/components';
 
 import { ProfileStackScreenProps } from '../../../../@types/navigation';
-import { useAccountContext, useAuthContext } from '../../../contexts';
+import { useAccountContext, useAuthContext, useToastContext } from '../../../contexts';
+import { useAppTheme } from '../../../theme';
+import { palette } from '../../../theme/palette';
 import { AsyncError } from '../../../types';
 import ProfileLayout from '../profile-layout';
 
 import AccountDeleteModal from './account-delete-modal';
 import ProfileAction from './profile-action';
 import ProfileInfoSection from './profile-info-section';
+import { useProfileStyles } from './profile.styles';
 
 const Profile: React.FC<ProfileStackScreenProps<'Home'>> = ({ navigation }) => {
-  const theme = useTheme();
+  const { colors } = useAppTheme();
+  const styles = useProfileStyles();
+  const { showToast } = useToastContext();
 
   const [isAccountDeleteModalOpen, setIsAccountDeleteModalOpen] = useState(false);
 
@@ -23,14 +29,14 @@ const Profile: React.FC<ProfileStackScreenProps<'Home'>> = ({ navigation }) => {
 
   const handleAccountDeleteSuccess = () => {
     logout();
-    Toast.show({
+    showToast({
       title: 'Account Deleted',
       description: 'Your account has been deleted successfully',
     });
   };
 
   const handleAccountDeleteError = (err: AsyncError) => {
-    Toast.show({
+    showToast({
       title: 'Account Deletion Failed',
       description: err.message,
     });
@@ -53,17 +59,18 @@ const Profile: React.FC<ProfileStackScreenProps<'Home'>> = ({ navigation }) => {
 
   return (
     <ProfileLayout>
-      <VStack w={'100%'} space={4} divider={<Divider />}>
+      <View style={styles.sections}>
         <ProfileInfoSection
           accountDetails={accountDetails}
           handleEditProfilePress={handleEditProfilePress}
         />
+        <Divider bold style={styles.divider} />
         <ProfileAction
           title={'Delete Account'}
-          icon={<DeleteIcon width={20} height={20} fill={theme.colors.primary['500']} />}
+          icon={<DeleteIcon width={20} height={20} fill={colors.primary} />}
           onPress={() => setIsAccountDeleteModalOpen(true)}
         />
-      </VStack>
+      </View>
 
       <AccountDeleteModal
         handleDeleteAccountPress={handleDeleteAccount}
@@ -72,14 +79,14 @@ const Profile: React.FC<ProfileStackScreenProps<'Home'>> = ({ navigation }) => {
         setIsModalOpen={setIsAccountDeleteModalOpen}
       />
 
-      <Box w="50%" alignSelf="center" position="absolute" bottom={4}>
+      <View style={styles.logout}>
         <Button
           onClick={logout}
-          startEnhancer={<LogoutIcon width={20} height={20} fill={theme.colors.secondary['50']} />}
+          startEnhancer={<LogoutIcon width={20} height={20} fill={palette.secondary[50]} />}
         >
           Logout
         </Button>
-      </Box>
+      </View>
     </ProfileLayout>
   );
 };

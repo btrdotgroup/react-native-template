@@ -44,7 +44,7 @@ Navigation is defined in `navigators/`; screens consume contexts/hooks and call 
 
 ## State Management
 
-- Contexts live in [`src/contexts/`](../src/contexts/). Existing contexts: auth, account, task (inspect files there).
+- Contexts live in [`src/contexts/`](../src/contexts/). Existing contexts: auth, account, task, toast (inspect files there).
 - Create a new context when state is shared across multiple screens; colocate types in [`src/types/`](../src/types/).
 - Provide contexts high in the tree (see providers in `app.tsx`).
 
@@ -56,7 +56,7 @@ Navigation is defined in `navigators/`; screens consume contexts/hooks and call 
 ## Display Components
 
 - Use [React Native Paper](https://callstack.github.io/react-native-paper/) directly for text, cards, avatars, badges and tags. Take colors, text styles and spacing from [`src/theme/`](../src/theme/) with `useAppTheme()`.
-- **Text:** `Text` with a `variant`; the theme sets each variant's size and weight. `bodySmall` is regular 14px text, NativeBase's default.
+- **Text:** `Text` with a `variant`; the theme sets each variant's size and weight. `bodySmall` is regular 14px text. For a screen's heading, use `ScreenHeading` from [`src/components/`](../src/components/).
 - **Card:** `Card` with `Card.Title`, `Card.Content` and `Card.Actions`. Example: [`task.tsx`](../src/screens/dashboard/task-section/task.tsx).
 - **Avatar:** `Avatar.Text`, `Avatar.Image` or `Avatar.Icon`. Example: [`profile-info-section.tsx`](../src/screens/profile/home/profile-info-section.tsx).
 - **Badge:** `Chip` with `compact`, using a matching pair of theme colors: `success` with `onSuccess` for solid, `successContainer` with `onSuccessContainer` for light, `transparent` with `onSuccessContainer` for text-only. `primary`, `secondary` (gray), `error`, `warning` and `info` follow the same names; for dark, use `onSurface` with `surface`, or `transparent` with `onSurface` for text-only. Screen readers announce a `Chip` without `onPress` as disabled, so wrap a badge in `<View accessible accessibilityLabel="...">`.
@@ -67,6 +67,10 @@ Navigation is defined in `navigators/`; screens consume contexts/hooks and call 
 - Use `Modal`, `Alert`, `Spinner`, `FullScreenSpinner` and `Skeleton` from [`src/components/`](../src/components/) instead of Paper's own. `Modal` also stays clear of the keyboard; `Alert` doesn't, so close the keyboard before opening one.
 - Keep `Modal` and `Alert` mounted and open them with `isModalOpen` and `isAlertOpen`, so they can fade in and out.
 - Their content is drawn at `Portal.Host` in [`app.tsx`](../src/app.tsx), above the navigators. Hooks such as `useNavigation()` or `useFormikContext()` don't work in components inside a dialog: call them in the screen and pass the values in.
+
+## Messages
+
+- Show short messages with `showToast({ title, description })` from `useToastContext()`. They stay for five seconds, above any open dialog, because `ToastContextProvider` sits outside `Portal.Host` in [`app.tsx`](../src/app.tsx).
 
 ## Services & API Calls
 

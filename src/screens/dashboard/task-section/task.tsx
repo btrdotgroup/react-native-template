@@ -1,12 +1,14 @@
-import { Text, useTheme } from 'native-base';
 import React, { useState } from 'react';
 import { Platform, View } from 'react-native';
-import { Card, Text as PaperText } from 'react-native-paper';
+import { Card, Text } from 'react-native-paper';
 import DeleteIcon from 'react-native-template/assets/icons/delete.svg';
 import EditIcon from 'react-native-template/assets/icons/edit.svg';
 import { Button } from 'react-native-template/src/components';
 import { Task } from 'react-native-template/src/types';
 import { ButtonKind } from 'react-native-template/src/types/button';
+
+import { useAppTheme } from '../../../theme';
+import { palette } from '../../../theme/palette';
 
 import TaskDeleteModal from './task-delete-modal';
 import { useTaskStyles } from './task.style';
@@ -19,7 +21,7 @@ interface TaskProps {
 const TaskCard: React.FC<TaskProps> = ({ task, handleEditTask }) => {
   const { description, title } = task;
 
-  const theme = useTheme();
+  const { colors } = useAppTheme();
 
   const [isDeleteTaskModalOpen, setIsDeleteTaskModalOpen] = useState(false);
 
@@ -48,13 +50,13 @@ const TaskCard: React.FC<TaskProps> = ({ task, handleEditTask }) => {
           style={styles.title}
         />
         <Card.Content style={styles.description}>
-          <PaperText variant="bodySmall">{description}</PaperText>
+          <Text variant="bodySmall">{description}</Text>
         </Card.Content>
         <Card.Actions style={styles.actions}>
           <View style={styles.container}>
             <Button
               kind={ButtonKind.LINK}
-              startEnhancer={<EditIcon width={16} height={16} fill={theme.colors.primary[500]} />}
+              startEnhancer={<EditIcon width={16} height={16} fill={colors.primary} />}
               onClick={() => handleEditTask(task)}
             >
               Edit
@@ -62,10 +64,12 @@ const TaskCard: React.FC<TaskProps> = ({ task, handleEditTask }) => {
 
             <Button
               kind={ButtonKind.LINK}
-              startEnhancer={<DeleteIcon width={16} height={16} fill={theme.colors.danger[600]} />}
+              startEnhancer={<DeleteIcon width={16} height={16} fill={palette.danger[600]} />}
               onClick={handleDeleteTask}
             >
-              <Text color={'danger.600'}> Delete</Text>
+              <Text variant="bodySmall" style={styles.deleteText}>
+                {' Delete'}
+              </Text>
             </Button>
           </View>
         </Card.Actions>

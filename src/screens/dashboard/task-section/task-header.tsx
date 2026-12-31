@@ -1,25 +1,29 @@
-import { HStack, Heading, useTheme } from 'native-base';
 import React from 'react';
+import { View } from 'react-native';
 import AddIcon from 'react-native-template/assets/icons/add.svg';
-import { Button } from 'react-native-template/src/components';
+import { Button, ScreenHeading } from 'react-native-template/src/components';
+
+import { palette } from '../../../theme/palette';
+
+import { useTaskHeaderStyles } from './task-header.styles';
 
 interface TaskHeaderProps {
   onHeaderButtonPress: () => void;
 }
 
 const TaskHeader: React.FC<TaskHeaderProps> = ({ onHeaderButtonPress }) => {
-  const theme = useTheme();
+  const styles = useTaskHeaderStyles();
 
   return (
-    <HStack justifyContent="space-between" alignItems="center" px={4} py={2}>
-      <Heading size="lg">Tasks</Heading>
+    <View style={styles.container}>
+      <ScreenHeading>Tasks</ScreenHeading>
       <Button
-        startEnhancer={<AddIcon width={16} height={16} fill={theme.colors.secondary[50]} />}
+        startEnhancer={<AddIcon width={16} height={16} fill={palette.secondary[50]} />}
         onClick={onHeaderButtonPress}
       >
         Add Task
       </Button>
-    </HStack>
+    </View>
   );
 };
 

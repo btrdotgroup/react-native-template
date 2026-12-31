@@ -1,7 +1,6 @@
 import { DdSdkReactNative } from '@datadog/mobile-react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
-import { useTheme } from 'native-base';
 import React, { useEffect } from 'react';
 import HomeIcon from 'react-native-template/assets/icons/home.svg';
 import PersonIcon from 'react-native-template/assets/icons/person.svg';
@@ -10,6 +9,8 @@ import { AuthenticatedStackParamsList, AuthenticatedTabParamsList } from '../../
 import { FullScreenSpinner } from '../components';
 import { useAccountContext, useAuthContext } from '../contexts';
 import { Dashboard, RegistrationScreen } from '../screens';
+import { useAppTheme } from '../theme';
+import { palette } from '../theme/palette';
 import { useThemeColor } from '../utils';
 
 import ProfileStack from './profile';
@@ -42,7 +43,7 @@ const getTabBarIcon = (routeName: string) => {
 const AuthenticatedStack = () => {
   const { isNewUser, isAccountLoading, getAccountDetails, accountDetails } = useAccountContext();
   const { logout } = useAuthContext();
-  const { colors } = useTheme();
+  const { colors } = useAppTheme();
 
   useEffect(() => {
     getAccountDetails().catch(() => {
@@ -72,8 +73,8 @@ const AuthenticatedStack = () => {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarIcon: getTabBarIcon(route.name),
-        tabBarActiveTintColor: colors.primary[500],
-        tabBarInactiveTintColor: colors.muted[400],
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: palette.secondary[400],
       })}
     >
       <Tab.Screen name="Home" component={Dashboard} />

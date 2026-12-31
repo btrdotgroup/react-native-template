@@ -1,13 +1,14 @@
 import { DdRumReactNavigationTracking } from '@datadog/mobile-react-navigation';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { Box } from 'native-base';
 import React from 'react';
-import { StatusBar } from 'react-native';
+import { StatusBar, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApplicationStackParamList } from '../../@types/navigation';
 import { Startup } from '../screens';
 
+import { styles } from './application.styles';
 import MainNavigator from './main';
 
 const Stack = createStackNavigator<ApplicationStackParamList>();
@@ -15,13 +16,14 @@ const Stack = createStackNavigator<ApplicationStackParamList>();
 // @refresh reset
 const ApplicationNavigator = () => {
   const navigationRef = useNavigationContainerRef();
+  const { top } = useSafeAreaInsets();
 
   const onNavigationReady = () => {
     DdRumReactNavigationTracking.startTrackingViews(navigationRef.current);
   };
 
   return (
-    <Box safeAreaTop flex={1}>
+    <View style={[styles.container, { paddingTop: top }]}>
       <NavigationContainer ref={navigationRef} onReady={onNavigationReady}>
         <StatusBar />
         <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -29,7 +31,7 @@ const ApplicationNavigator = () => {
           <Stack.Screen name="Main" component={MainNavigator} />
         </Stack.Navigator>
       </NavigationContainer>
-    </Box>
+    </View>
   );
 };
 

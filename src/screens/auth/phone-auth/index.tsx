@@ -1,20 +1,22 @@
-import { Toast } from 'native-base';
 import React from 'react';
 
+import { useToastContext } from '../../../contexts';
 import { AsyncError } from '../../../types';
 import AuthLayout from '../auth-layout';
 
 import PhoneAuthForm from './phone-auth-form';
 
 const PhoneAuth: React.FC = () => {
+  const { showToast } = useToastContext();
+
   const onSuccess = () => {
-    Toast.show({
+    showToast({
       title: 'OTP sent successfully',
     });
   };
 
   const onError = (err: AsyncError) => {
-    Toast.show({
+    showToast({
       title: err.message,
     });
   };

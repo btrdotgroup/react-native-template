@@ -1,25 +1,21 @@
-import {
-  VStack,
-  Container,
-  Heading,
-  HStack,
-  useDisclose,
-  Text,
-  Pressable,
-  Menu,
-  ScrollView,
-  Link,
-  Box,
-} from 'native-base';
 import React, { useState } from 'react';
-import { HelperText } from 'react-native-paper';
-import { Button, Checkbox, FormControl, Input } from 'react-native-template/src/components';
+import { Linking, Pressable, View } from 'react-native';
+import { HelperText, Text } from 'react-native-paper';
+import {
+  Button,
+  Checkbox,
+  FormControl,
+  Input,
+  ScreenHeading,
+} from 'react-native-template/src/components';
 import { ButtonKind } from 'react-native-template/src/types/button';
 import { CheckboxSize } from 'react-native-template/src/types/checkbox';
 
-import { CountrySelectOptions } from '../../../constants';
+import Logger from '../../../logger/logger';
 import { AsyncError, PhoneNumber } from '../../../types';
+import { useAuthFormStyles } from '../auth-form.styles';
 
+import CountrySelect from './country-select';
 import usePhoneAuthForm from './phone-auth-form-hook';
 import { usePhoneAuthFormStyles } from './phone-auth-form.styles';
 
@@ -28,54 +24,22 @@ interface PhoneAuthFormProps {
   onError: (error: AsyncError) => void;
 }
 
-const renderCountrySelectMenu = (
-  formik: ReturnType<typeof usePhoneAuthForm>['formik'],
-  isOpen: boolean,
-  onOpen: () => void,
-  onClose: () => void,
-  handleSelectChange: (value: string) => void,
-) => (
-  <Menu
-    isOpen={isOpen}
-    onOpen={onOpen}
-    onClose={onClose}
-    trigger={triggerProps => (
-      <Pressable
-        {...triggerProps}
-        borderWidth={1}
-        justifyContent="center"
-        borderColor={'warmGray.300'}
-        rounded="sm"
-        px={2}
-      >
-        <Text>{`${formik.values.country} (${formik.values.countryCode})`}</Text>
-      </Pressable>
-    )}
-  >
-    <ScrollView maxH={'200px'}>
-      {CountrySelectOptions.map(option => (
-        <Menu.Item
-          key={option.value}
-          onPress={() => {
-            handleSelectChange(option.value);
-            onClose();
-          }}
-        >
-          {option.label}
-        </Menu.Item>
-      ))}
-    </ScrollView>
-  </Menu>
-);
+const PRIVACY_POLICY_URL = 'https://btrdotgroup.github.io/react-native-template/';
+
+const openPrivacyPolicy = () => {
+  Linking.openURL(PRIVACY_POLICY_URL).catch(error =>
+    Logger.error(`Could not open the privacy policy: ${error}`),
+  );
+};
 
 const PhoneAuthForm: React.FC<PhoneAuthFormProps> = ({ onSuccess, onError }) => {
+  const formStyles = useAuthFormStyles();
   const styles = usePhoneAuthFormStyles();
   const { formik, isSendOTPLoading } = usePhoneAuthForm({
     onSendOTPSuccess: onSuccess,
     onError: onError,
   });
 
-  const { isOpen, onOpen, onClose } = useDisclose();
   const [isChecked, setIsChecked] = useState(false);
 
   const handleSelectChange = (value: string) => {
@@ -95,20 +59,21 @@ const PhoneAuthForm: React.FC<PhoneAuthFormProps> = ({ onSuccess, onError }) => 
   }).getFormattedWithoutCountryCode();
 
   return (
-    <Box flex={1} pb={4}>
-      <VStack space={6} flex={1} mb={8}>
-        <Container>
-          <Heading size="lg">Login</Heading>
-        </Container>
+    <View style={formStyles.container}>
+      <View style={formStyles.fields}>
+        <ScreenHeading>Login</ScreenHeading>
         <FormControl label={'Mobile Number'}>
-          <HStack space={2} width="100%">
-            {renderCountrySelectMenu(formik, isOpen, onOpen, onClose, handleSelectChange)}
-            <Box
-              flex={3}
-              justifyContent="center"
+          <View style={styles.phoneRow}>
+            <CountrySelect
+              label={`${formik.values.country} (${formik.values.countryCode})`}
+              onChange={handleSelectChange}
+            />
+            <View
               style={[
                 styles.inputBox,
-                formik.touched.phoneNumber && formik.errors.phoneNumber ? styles.errorStyle : {},
+                formik.touched.phoneNumber && formik.errors.phoneNumber
+                  ? styles.errorStyle
+                  : undefined,
               ]}
             >
               <Input
@@ -117,8 +82,8 @@ const PhoneAuthForm: React.FC<PhoneAuthFormProps> = ({ onSuccess, onError }) => 
                 keyboardType="numeric"
                 placeholder={phoneNumberPlaceholder}
               />
-            </Box>
-          </HStack>
+            </View>
+          </View>
           {formik.touched.phoneNumber && formik.errors.phoneNumber ? (
             <HelperText
               maxFontSizeMultiplier={null}
@@ -131,27 +96,25 @@ const PhoneAuthForm: React.FC<PhoneAuthFormProps> = ({ onSuccess, onError }) => 
           ) : null}
         </FormControl>
 
-        <HStack alignItems="flex-start" space={2} mt={2}>
-          <Box mt={0.5}>
+        <View style={styles.privacyRow}>
+          <View style={styles.checkbox}>
             <Checkbox
               accessibilityLabel="Agree to privacy policy"
               checked={isChecked}
               onPress={() => setIsChecked(prev => !prev)}
               size={CheckboxSize.LARGE}
             />
-          </Box>
-          <HStack flexWrap="wrap" alignItems="baseline" flex={1}>
-            <Text fontSize="sm">By continuing, you agree to our </Text>
-            <Link
-              _text={{ color: 'primary.500', underline: true, fontSize: 'sm' }}
-              href="https://btrdotgroup.github.io/react-native-template/"
-              isExternal
-            >
-              Privacy Policy
-            </Link>
-          </HStack>
-        </HStack>
-      </VStack>
+          </View>
+          <View style={styles.privacyText}>
+            <Text variant="bodySmall">By continuing, you agree to our </Text>
+            <Pressable accessibilityRole="link" onPress={openPrivacyPolicy}>
+              <Text variant="bodySmall" style={styles.link}>
+                Privacy Policy
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
 
       <Button
         disabled={!isChecked}
@@ -161,7 +124,7 @@ const PhoneAuthForm: React.FC<PhoneAuthFormProps> = ({ onSuccess, onError }) => 
       >
         Send OTP
       </Button>
-    </Box>
+    </View>
   );
 };
 

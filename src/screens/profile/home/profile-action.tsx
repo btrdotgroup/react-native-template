@@ -1,24 +1,35 @@
-import { Pressable, HStack, Heading, IPressableProps, useTheme } from 'native-base';
 import React from 'react';
+import { Pressable, View } from 'react-native';
+import { Text } from 'react-native-paper';
 import ChevronRightIcon from 'react-native-template/assets/icons/chevron-right.svg';
 
-interface ProfileActionProps extends IPressableProps {
+import { useAppTheme } from '../../../theme';
+
+import { useProfileActionStyles } from './profile-action.styles';
+
+interface ProfileActionProps {
+  icon: React.ReactNode;
+  onPress: () => void;
   title: string;
-  icon: Element;
 }
 
-const ProfileAction: React.FC<ProfileActionProps> = ({ title, icon, ...props }) => {
-  const theme = useTheme();
+const ProfileAction: React.FC<ProfileActionProps> = ({ icon, onPress, title }) => {
+  const { colors } = useAppTheme();
+  const styles = useProfileActionStyles();
 
   return (
-    <Pressable _pressed={{ bg: 'coolGray.200' }} py={2} {...props}>
-      <HStack justifyContent={'space-between'} alignItems={'center'}>
-        <HStack space={2}>
-          {icon}
-          <Heading size={'sm'}>{title}</Heading>
-        </HStack>
-        <ChevronRightIcon width={20} height={20} fill={theme.colors.primary['500']} />
-      </HStack>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
+    >
+      <View style={styles.label}>
+        {icon}
+        <Text variant="bodyMedium" style={styles.title}>
+          {title}
+        </Text>
+      </View>
+      <ChevronRightIcon width={20} height={20} fill={colors.primary} />
     </Pressable>
   );
 };

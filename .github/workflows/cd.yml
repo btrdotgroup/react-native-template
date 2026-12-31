@@ -32,8 +32,6 @@ jobs:
               - 'app.json'
               - 'babel.config.js'
               - 'metro.config.js'
-              - 'shim/**'
-              - 'react-native.config.js'
               - '.nvmrc'
               - 'android/**'
               - '.github/workflows/cd.yml'

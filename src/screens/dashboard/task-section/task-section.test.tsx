@@ -1,9 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { NativeBaseProvider, Toast } from 'native-base';
 import React from 'react';
 import { PaperProvider } from 'react-native-paper';
 
-import { useTaskContext } from '../../../contexts';
+import { ToastContextProvider, useTaskContext } from '../../../contexts';
 import { theme } from '../../../theme';
 import { Task } from '../../../types';
 
@@ -13,14 +12,12 @@ jest.mock('react-native-template/assets/icons/add.svg', () => 'AddIcon');
 jest.mock('react-native-template/assets/icons/close.svg', () => 'CloseIcon');
 jest.mock('react-native-template/assets/icons/delete.svg', () => 'DeleteIcon');
 jest.mock('react-native-template/assets/icons/edit.svg', () => 'EditIcon');
-jest.mock('../../../contexts', () => ({ useTaskContext: jest.fn() }));
+jest.mock('../../../contexts', () => ({
+  ...jest.requireActual('../../../contexts'),
+  useTaskContext: jest.fn(),
+}));
 
 const task = { id: '1', title: 'Buy milk', description: 'Two litres' } as Task;
-
-const metrics = {
-  frame: { height: 800, width: 400, x: 0, y: 0 },
-  insets: { bottom: 0, left: 0, right: 0, top: 0 },
-};
 
 const addTask = jest.fn();
 const deleteTask = jest.fn();
@@ -37,9 +34,9 @@ const showTasks = (tasks: Task[]) =>
 
 const taskSection = () => (
   <PaperProvider theme={theme}>
-    <NativeBaseProvider initialWindowMetrics={metrics}>
+    <ToastContextProvider>
       <TaskSection />
-    </NativeBaseProvider>
+    </ToastContextProvider>
   </PaperProvider>
 );
 
@@ -62,7 +59,6 @@ const pressAddTaskInDialog = async () => {
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
-  jest.spyOn(Toast, 'show').mockImplementation(jest.fn());
 });
 afterEach(() => jest.useRealTimers());
 
@@ -80,6 +76,7 @@ it('closes the task dialog once the task is added', async () => {
   await pressAddTaskInDialog();
 
   expect(addTask).toHaveBeenCalledWith('Wholemeal please', 'Buy bread');
+  expect(screen.getByText('Success')).toBeTruthy();
   expect(screen.queryByPlaceholderText('Title')).toBeNull();
 });
 
@@ -90,7 +87,8 @@ it('keeps the task dialog as it was when adding the task fails', async () => {
 
   await pressAddTaskInDialog();
 
-  expect(Toast.show).toHaveBeenCalledWith({ title: 'Error', description: 'Not saved' });
+  expect(screen.getByText('Error')).toBeTruthy();
+  expect(screen.getByText('Not saved')).toBeTruthy();
   expect(screen.getByDisplayValue('Buy bread')).toBeTruthy();
   expect(screen.getByRole('header', { name: 'Add Task' })).toBeTruthy();
 });
@@ -172,7 +170,8 @@ it('keeps the delete dialog open when deleting fails', async () => {
     await jest.advanceTimersByTimeAsync(1000);
   });
 
-  expect(Toast.show).toHaveBeenCalledWith({ title: 'Error', description: 'Not deleted' });
+  expect(screen.getByText('Error')).toBeTruthy();
+  expect(screen.getByText('Not deleted')).toBeTruthy();
   expect(screen.getByText('Are you sure you want to delete this task?')).toBeTruthy();
 });
 
@@ -191,5 +190,6 @@ it('deletes the task only after confirming', async () => {
   });
 
   expect(deleteTask).toHaveBeenCalledWith(task);
+  expect(screen.getByText('Success')).toBeTruthy();
   expect(screen.queryByText('Are you sure you want to delete this task?')).toBeNull();
 });

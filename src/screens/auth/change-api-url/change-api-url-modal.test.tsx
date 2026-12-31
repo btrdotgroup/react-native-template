@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { NativeBaseProvider, Toast } from 'native-base';
 import React from 'react';
 import { TextInput } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
+import { ToastContextProvider } from '../../../contexts';
 import { theme } from '../../../theme';
 import { LocalStorageService } from '../../../utils/localstorage.service';
 
@@ -15,7 +15,6 @@ const SAVED_URL = 'https://saved.example.com/api';
 const NEW_URL = 'https://new.example.com/api';
 
 const onClose = jest.fn();
-const showToast = jest.spyOn(Toast, 'show').mockImplementation(jest.fn());
 const setToStorage = jest.spyOn(LocalStorageService, 'setToStorage');
 
 const field = () => screen.UNSAFE_getByType(TextInput);
@@ -28,16 +27,11 @@ beforeEach(async () => {
   setToStorage.mockResolvedValue(undefined);
 
   render(
-    <NativeBaseProvider
-      initialWindowMetrics={{
-        frame: { height: 800, width: 400, x: 0, y: 0 },
-        insets: { bottom: 0, left: 0, right: 0, top: 0 },
-      }}
-    >
-      <PaperProvider theme={theme}>
+    <PaperProvider theme={theme}>
+      <ToastContextProvider>
         <ChangeApiUrlModal handleModalClose={onClose} isModalOpen />
-      </PaperProvider>
-    </NativeBaseProvider>,
+      </ToastContextProvider>
+    </PaperProvider>,
   );
   await settle();
 });
@@ -73,7 +67,7 @@ describe('ChangeApiUrlModal', () => {
     fireEvent.press(screen.getByText('Save Changes'));
     await settle();
 
-    expect(showToast).toHaveBeenCalledWith({ title: 'API Base URL can not be empty' });
+    expect(screen.getByText('API Base URL can not be empty')).toBeTruthy();
     expect(setToStorage).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
