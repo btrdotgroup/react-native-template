@@ -2,15 +2,17 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { Text } from 'react-native-paper';
+import { Spinner } from 'react-native-template/src/components';
 
 import { TaskOperation } from '../../../constants';
 import { useTaskContext, useToastContext } from '../../../contexts';
-import { AsyncError, Nullable, Task } from '../../../types';
+import { APIError, AsyncError, Nullable, SpinnerSize, Task } from '../../../types';
 
 import TaskCard from './task';
 import TaskAddEditModal from './task-add-edit-modal';
 import TaskHeader from './task-header';
 import { useTaskSectionStyles } from './task-section.styles';
+import TasksError from './tasks-error';
 
 const TaskSection = () => {
   const { tasks, getTasks } = useTaskContext();
@@ -22,14 +24,27 @@ const TaskSection = () => {
   const [isAddEditTaskModalOpen, setIsAddEditTaskModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Nullable<Task>>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [tasksError, setTasksError] = useState<Nullable<string>>(null);
+
+  const loadTasks = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      await getTasks();
+      setTasksError(null);
+    } catch (err) {
+      setTasksError(err instanceof APIError ? err.message : t('error:somethingWrong'));
+    }
+    setIsLoading(false);
+  }, []);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    getTasks().then(() => setRefreshing(false));
+    loadTasks().then(() => setRefreshing(false));
   }, []);
 
   useEffect(() => {
-    getTasks();
+    loadTasks();
   }, []);
 
   const onTaskOperationComplete = (description: string, savedTask: Nullable<Task> = null) => {
@@ -53,6 +68,13 @@ const TaskSection = () => {
     setIsAddEditTaskModalOpen(true);
   };
 
+  const renderNoTasks = () => {
+    if (isLoading) {
+      return <Spinner size={SpinnerSize.LARGE} />;
+    }
+    return tasksError ? null : <Text variant="bodySmall">{t('task:noTaskFound')}</Text>;
+  };
+
   return (
     <View style={styles.container}>
       <TaskHeader
@@ -61,6 +83,7 @@ const TaskSection = () => {
           setIsAddEditTaskModalOpen(true);
         }}
       />
+      {tasksError && !isLoading && <TasksError message={tasksError} onTryAgain={onRefresh} />}
       <View style={styles.list}>
         {tasks.length > 0 ? (
           <ScrollView
@@ -73,9 +96,7 @@ const TaskSection = () => {
             ))}
           </ScrollView>
         ) : (
-          <View style={styles.empty}>
-            <Text variant="bodySmall">{t('task:noTaskFound')}</Text>
-          </View>
+          <View style={styles.empty}>{renderNoTasks()}</View>
         )}
       </View>
 

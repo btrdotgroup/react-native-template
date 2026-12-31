@@ -16,7 +16,7 @@ This template ships with a pragmatic React Native stack tuned for production app
 
 ```
 src/
-├── app.tsx               # App entry; registers providers and navigation container
+├── app.tsx               # App entry; registers app-wide providers and navigation container
 ├── navigators/           # React Navigation stacks/tabs
 ├── screens/              # Feature screens
 ├── components/           # Reusable UI components
@@ -46,7 +46,7 @@ Navigation is defined in `navigators/`; screens consume contexts/hooks and call 
 
 - Contexts live in [`src/contexts/`](../src/contexts/). Existing contexts: auth, account, task, toast (inspect files there).
 - Create a new context when state is shared across multiple screens; colocate types in [`src/types/`](../src/types/).
-- Provide contexts high in the tree (see providers in `app.tsx`).
+- Provide contexts that hold a signed-in user's data (account, task) around the signed-in screens in [`main.tsx`](../src/navigators/main.tsx), so logging out clears them and the next user never sees them. Provide the others high in the tree, in [`app.tsx`](../src/app.tsx).
 
 ## Forms
 
@@ -66,7 +66,7 @@ Navigation is defined in `navigators/`; screens consume contexts/hooks and call 
 
 - Use `Modal`, `Alert`, `Spinner`, `FullScreenSpinner` and `Skeleton` from [`src/components/`](../src/components/) instead of Paper's own. `Modal` also stays clear of the keyboard; `Alert` doesn't, so close the keyboard before opening one.
 - Keep `Modal` and `Alert` mounted and open them with `isModalOpen` and `isAlertOpen`, so they can fade in and out.
-- Their content is drawn at `Portal.Host` in [`app.tsx`](../src/app.tsx), above the navigators. Hooks such as `useNavigation()` or `useFormikContext()` don't work in components inside a dialog: call them in the screen and pass the values in.
+- Their content is drawn at `Portal.Host` in [`app.tsx`](../src/app.tsx), above the navigators. Hooks such as `useNavigation()`, `useFormikContext()`, `useAccountContext()` or `useTaskContext()` don't work in components inside a dialog: call them in the screen and pass the values in.
 
 ## Messages
 
@@ -84,7 +84,7 @@ Navigation is defined in `navigators/`; screens consume contexts/hooks and call 
 
 1. **Data contracts:** Add/extend types in `src/types/`.
 2. **Service call:** Implement API functions in `src/services/` using the shared client.
-3. **State:** If shared, add/extend a context in `src/contexts/` and wire the provider in `src/app.tsx`.
+3. **State:** If shared, add/extend a context in `src/contexts/` and wire the provider in `src/navigators/main.tsx` if it holds a signed-in user's data, or in `src/app.tsx` if not.
 4. **UI:** Add a screen in `src/screens/`; reuse `components/` where possible.
 5. **Navigation:** Register the screen in a navigator in `src/navigators/`; add typed route params.
 6. **Forms (if any):** Use Formik + Yup; keep schemas close to the screen or shared.
